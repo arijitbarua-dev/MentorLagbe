@@ -1,4 +1,5 @@
 import HeroSection from "@/components/home/HeroSection";
+import SubjectsSection from "@/components/home/SubjectsSection";
 import Footer from "@/components/layout/Footer";
 import Navbar from "@/components/layout/Navbar";
 
@@ -7,6 +8,7 @@ export default function Home() {
         <div>
             <Navbar />
             <HeroSection />
+            <SubjectsSection />
             <Footer />
         </div>
     );
