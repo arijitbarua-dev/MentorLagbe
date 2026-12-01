@@ -1,3 +1,4 @@
+import FeaturedTutionSection from "@/components/home/FeaturedTutionSection";
 import HeroSection from "@/components/home/HeroSection";
 import SubjectsSection from "@/components/home/SubjectsSection";
 import Footer from "@/components/layout/Footer";
@@ -9,6 +10,7 @@ export default function Home() {
             <Navbar />
             <HeroSection />
             <SubjectsSection />
+            <FeaturedTutionSection />
             <Footer />
         </div>
     );
