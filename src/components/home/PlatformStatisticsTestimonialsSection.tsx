@@ -69,7 +69,7 @@ export default function PlatformStatisticsTestimonialsSection() {
               <h3 className="text-2xl font-bold tracking-tight text-[#b5f3d6] sm:text-3xl lg:text-[34px]">
                 {stat.value}
               </h3>
-              <p className="text-[11px] font-medium text-[#b5e6d0] sm:text-xs md:text-sm">
+              <p className="text-xs font-medium text-[#b5e6d0] sm:text-[13px] md:text-sm">
                 {stat.label}
               </p>
             </div>
@@ -79,7 +79,7 @@ export default function PlatformStatisticsTestimonialsSection() {
         {/* Testimonials Section */}
         <div className="pb-8 pt-8 sm:pt-10 md:pb-10 md:pt-12">
           <div className="mb-6 text-center sm:mb-8">
-            <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#174936] sm:text-xs">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#174936] sm:text-sm">
               Verified Student & Parent Stories
             </p>
 
@@ -106,7 +106,7 @@ export default function PlatformStatisticsTestimonialsSection() {
                   </div>
 
                   {/* Testimonial */}
-                  <p className="flex-1 text-sm italic leading-relaxed text-[#344054] sm:text-[14px] md:text-[15px]">
+                  <p className="flex-1 text-[15px] italic leading-relaxed text-[#344054] md:text-base">
                     "{testimonial.quote}"
                   </p>
 
@@ -125,10 +125,10 @@ export default function PlatformStatisticsTestimonialsSection() {
                       <h4 className="truncate text-xs font-bold text-[#101828] sm:text-sm">
                         {testimonial.name}
                       </h4>
-                      <p className="text-[10px] leading-relaxed text-[#475467] sm:text-[11px]">
+                      <p className="text-xs leading-relaxed text-[#475467] sm:text-[13px]">
                         {testimonial.role}
                       </p>
-                      <p className="text-[10px] leading-relaxed text-[#475467] sm:text-[11px]">
+                      <p className="text-xs leading-relaxed text-[#475467] sm:text-[13px]">
                         {testimonial.subject}
                       </p>
                     </div>
@@ -168,7 +168,7 @@ export default function PlatformStatisticsTestimonialsSection() {
           </div>
 
           {/* Trust Indicators */}
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[10px] font-medium text-[#b5d9c9] sm:text-xs">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-xs font-medium text-[#b5d9c9] sm:text-sm">
             <span className="flex items-center gap-1">
               <Check size={13} />
               No Long-term Contract

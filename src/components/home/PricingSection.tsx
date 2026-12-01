@@ -64,7 +64,7 @@ export default function PricingSection() {
 
         {/* Heading */}
         <div className="mb-9 text-center sm:mb-10">
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#175c72]">
+          <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-[#175c72]">
             Affordable & Fair
           </p>
 
@@ -88,7 +88,7 @@ export default function PricingSection() {
 
               {/* Recommended Badge */}
               {plan.recommended && (
-                <Badge className="absolute -top-3 right-4 z-10 rounded-full border-0 bg-[#e78308] px-4 py-1 text-[10px] font-bold text-white hover:bg-[#e78308] sm:right-5">
+                <Badge className="absolute -top-3 right-4 z-10 rounded-full border-0 bg-[#e78308] px-4 py-1 text-[11px] font-bold text-white hover:bg-[#e78308] sm:right-5">
                   ★ RECOMMENDED
                 </Badge>
               )}
@@ -105,7 +105,7 @@ export default function PricingSection() {
                   {/* Plan Header */}
                   <div>
                     <Badge
-                      className={`mb-3 rounded-full border-0 px-3 py-0.5 text-[9px] font-semibold ${
+                      className={`mb-3 rounded-full border-0 px-3 py-0.5 text-[11px] font-semibold ${
                         plan.recommended
                           ? "bg-[#7b4215] text-orange-100 hover:bg-[#7b4215]"
                           : "bg-[#dff8eb] text-[#16845a] hover:bg-[#dff8eb]"
@@ -119,7 +119,7 @@ export default function PricingSection() {
                     </h3>
 
                     <p
-                      className={`mt-1 min-h-[40px] text-xs leading-relaxed ${
+                      className={`mt-1 min-h-[40px] text-[13px] leading-relaxed ${
                         plan.recommended
                           ? "text-emerald-200/80"
                           : "text-slate-500"
@@ -132,7 +132,7 @@ export default function PricingSection() {
                   {/* Price */}
                   <div className="mb-5 mt-3 flex items-baseline gap-1">
                     <span
-                      className={`text-[11px] font-semibold ${
+                      className={`text-xs font-semibold ${
                         plan.recommended
                           ? "text-emerald-100"
                           : "text-slate-700"
@@ -146,7 +146,7 @@ export default function PricingSection() {
                     </span>
 
                     <span
-                      className={`text-[10px] ${
+                      className={`text-xs ${
                         plan.recommended
                           ? "text-emerald-200"
                           : "text-slate-500"
@@ -169,7 +169,7 @@ export default function PricingSection() {
                     {plan.features.map((group) => (
                       <div key={group.title}>
                         <h4
-                          className={`mb-3 text-[10px] font-semibold ${
+                          className={`mb-3 text-xs font-semibold ${
                             plan.recommended
                               ? "text-orange-200"
                               : "text-[#175c72]"
@@ -182,7 +182,7 @@ export default function PricingSection() {
                           {group.items.map((item) => (
                             <li
                               key={item}
-                              className="flex items-start gap-2 text-xs leading-relaxed"
+                              className="flex items-start gap-2 text-[13px] leading-relaxed"
                             >
                               <CheckCircle2
                                 size={15}
@@ -212,7 +212,7 @@ export default function PricingSection() {
 
                   {/* Action Button */}
                   <Button
-                    className={`mt-7 h-11 w-full rounded-lg text-xs font-bold shadow-none ${
+                    className={`mt-7 h-11 w-full rounded-lg text-[13px] font-bold shadow-none ${
                       plan.recommended
                         ? "bg-[#e78308] text-white hover:bg-[#cf7000]"
                         : "bg-[#e9edff] text-[#111827] hover:bg-[#dce3ff]"
@@ -236,7 +236,7 @@ export default function PricingSection() {
         </div>
 
         {/* Footer */}
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-[10px] text-slate-500">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-xs text-slate-500">
           <span>🛡️ Powered by Stripe Official</span>
           <span className="hidden sm:inline">•</span>
           <span>256-bit Bank Grade SSL Encryption</span>

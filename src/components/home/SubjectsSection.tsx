@@ -109,7 +109,7 @@ export default function SubjectsSection() {
 
           <a
             href="#subjects"
-            className="mb-1 inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#006B57] transition-colors hover:text-[#004D40]"
+            className="mb-1 inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-[#006B57] transition-colors hover:text-[#004D40]"
           >
             View All 38 Subjects
             <span aria-hidden="true">→</span>
@@ -120,7 +120,7 @@ export default function SubjectsSection() {
         {/* Subjects Grid */}
         <div
           id="subjects"
-          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
           {subjects.map((subject) => {
             const Icon = subject.icon;
@@ -149,18 +149,18 @@ export default function SubjectsSection() {
                   </h3>
 
                   {/* Description */}
-                  <p className="mt-1 text-[13px] leading-[19px] text-[#526078]">
+                  <p className="mt-1 text-sm leading-[21px] text-[#526078]">
                     {subject.description}
                   </p>
 
                   {/* Bottom Statistics */}
                   <div className="mt-auto flex items-center justify-between gap-2 pt-6">
-                    <span className="whitespace-nowrap text-[11px] font-medium text-[#006B57]">
+                    <span className="whitespace-nowrap text-xs font-medium text-[#006B57]">
                       {subject.batches}
                     </span>
 
-                    <span className="whitespace-nowrap text-[11px] font-medium text-[#111827]">
-                      Avg. ৳ {subject.fee}/mo
+                    <span className="whitespace-nowrap text-xs font-medium text-[#111827]">
+                      Avg. ৳ {subject.fee}/monthly
                     </span>
                   </div>
 

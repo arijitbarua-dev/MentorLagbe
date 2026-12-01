@@ -185,12 +185,12 @@ export default function Footer() {
         {/* Bottom Footer */}
         <div className="flex flex-col gap-3 border-t border-gray-100 py-5 sm:flex-row sm:items-center sm:justify-between">
 
-          <p className="text-[12px] leading-relaxed text-gray-600">
+          <p className="text-[13px] leading-relaxed text-gray-600">
             © 2026 MentorLabge Inc. All rights reserved. Moderated by
             verified admins. Stripe-secured checkout.
           </p>
 
-          <p className="text-[12px] font-medium text-gray-800 sm:text-right">
+          <p className="text-[13px] font-medium text-gray-800 sm:text-right">
             Dhaka • Chittagong • Sylhet • Global Remote
           </p>
 

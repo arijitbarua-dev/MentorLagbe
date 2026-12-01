@@ -1,6 +1,9 @@
 
+"use client";
+
 import Image from "next/image";
 import { Search, CheckCircle2 } from "lucide-react";
+import { motion } from "motion/react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,7 +28,12 @@ export default function HeroSection() {
       <div className="mx-auto grid min-h-[460px] max-w-[1440px] items-center gap-10 px-6 py-12 sm:px-8 lg:grid-cols-2 lg:gap-12 lg:px-10 lg:py-14">
 
         {/* Left Content */}
-        <div className="relative z-10 w-full max-w-[590px]">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="relative z-10 w-full max-w-[590px]"
+        >
 
           {/* Verified Badge */}
           <Badge className="mb-5 rounded-full border-0 bg-[#d9f6eb] px-3 py-1 text-[12px] font-medium text-[#075b43] shadow-none hover:bg-[#d9f6eb]">
@@ -44,7 +52,7 @@ export default function HeroSection() {
           </h1>
 
           {/* Description */}
-          <p className="mt-4 max-w-[490px] text-[14px] leading-[1.7] text-[#46536a] sm:text-[15px]">
+          <p className="mt-4 max-w-[490px] text-[15px] leading-[1.7] text-[#46536a] sm:text-base">
             Search approved tuition listings by subject, class level, mode
             and monthly budget. Apply in one click and track every
             application in real time.
@@ -60,14 +68,14 @@ export default function HeroSection() {
               className="h-full min-w-0 border-0 bg-transparent px-1 text-[15px] text-[#26334a] shadow-none placeholder:text-[#8993a5] focus-visible:ring-0 focus-visible:ring-offset-0"
             />
 
-            <Button className="h-full shrink-0 rounded-lg bg-[#003c2b] px-5 text-[13px] font-semibold text-white hover:bg-[#07543e]">
+            <Button className="h-full shrink-0 rounded-lg bg-[#003c2b] px-4 text-[12px] font-semibold text-white hover:bg-[#07543e] sm:px-5 sm:text-[13px]">
               Search Tuitions
             </Button>
           </div>
 
           {/* Popular Subjects */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <span className="mr-1 text-[12px] text-[#758096]">
+            <span className="mr-1 text-[13px] text-[#758096]">
               Popular:
             </span>
 
@@ -75,7 +83,7 @@ export default function HeroSection() {
               <Badge
                 key={subject}
                 variant="secondary"
-                className="cursor-pointer rounded-md border-0 bg-[#e9edff] px-3 py-1.5 text-[11px] font-medium text-[#263c88] shadow-none hover:bg-[#dce3ff]"
+                className="cursor-pointer rounded-md border-0 bg-[#e9edff] px-3 py-1.5 text-[12px] font-medium text-[#263c88] shadow-none hover:bg-[#dce3ff]"
               >
                 {subject}
               </Badge>
@@ -91,16 +99,21 @@ export default function HeroSection() {
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0 fill-[#17664e] text-white" />
 
-                <span className="whitespace-nowrap text-[12px] font-medium text-[#15243a]">
+                <span className="whitespace-nowrap text-[13px] font-medium text-[#15243a]">
                   {feature}
                 </span>
               </div>
             ))}
           </div>
-        </div>
+        </motion.div>
 
         {/* Right Banner Image */}
-        <div className="relative mx-auto flex w-full max-w-[490px] items-center justify-center lg:ml-auto lg:mr-0">
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.15, ease: "easeOut" }}
+          className="relative mx-auto flex w-full max-w-[490px] items-center justify-center lg:ml-auto lg:mr-0"
+        >
 
           {/* Green Decorative Shape */}
           <div className="absolute -right-3 -top-5 h-[145px] w-[145px] rotate-[-6deg] rounded-[24px] bg-[#174536]" />
@@ -123,7 +136,7 @@ export default function HeroSection() {
             </div>
 
           </div>
-        </div>
+        </motion.div>
 
       </div>
     </section>

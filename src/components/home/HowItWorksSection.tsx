@@ -121,7 +121,7 @@ export default function HowItWorksSection() {
         {/* Section Heading */}
         <div className="mb-7 text-center sm:mb-8">
 
-          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.15em] text-[#286d58] sm:text-xs">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-[#286d58] sm:text-sm">
             STEP-BY-STEP GUIDANCE
           </p>
 
@@ -152,7 +152,7 @@ export default function HowItWorksSection() {
               {/* Students Tab */}
               <TabsTrigger
                 value="students"
-                className="h-10 min-w-0 whitespace-nowrap rounded-xl border-0 bg-transparent px-2 font-sans text-[12px] font-medium text-[#52617c] shadow-none transition-all duration-200 hover:bg-white/50 data-[state=active]:bg-white data-[state=active]:font-bold data-[state=active]:text-[#194b3e] data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
+                className="h-10 min-w-0 whitespace-nowrap rounded-xl border-0 bg-transparent px-2 font-sans text-[13px] font-medium text-[#52617c] shadow-none transition-all duration-200 hover:bg-white/50 data-[state=active]:bg-white data-[state=active]:font-bold data-[state=active]:text-[#194b3e] data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
               >
                 For Students & Parents
               </TabsTrigger>
@@ -160,7 +160,7 @@ export default function HowItWorksSection() {
               {/* Tutors Tab */}
               <TabsTrigger
                 value="tutors"
-                className="h-10 min-w-0 whitespace-nowrap rounded-xl border-0 bg-transparent px-2 font-sans text-[12px] font-medium text-[#52617c] shadow-none transition-all duration-200 hover:bg-white/50 data-[state=active]:bg-white data-[state=active]:font-bold data-[state=active]:text-[#194b3e] data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
+                className="h-10 min-w-0 whitespace-nowrap rounded-xl border-0 bg-transparent px-2 font-sans text-[13px] font-medium text-[#52617c] shadow-none transition-all duration-200 hover:bg-white/50 data-[state=active]:bg-white data-[state=active]:font-bold data-[state=active]:text-[#194b3e] data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
               >
                 For Tutors & Mentors
               </TabsTrigger>
@@ -177,7 +177,7 @@ export default function HowItWorksSection() {
           </div>
 
           {/* Step Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:gap-5 xl:grid-cols-4">
 
             {currentSteps.map((step) => {
               const Icon = step.icon;
@@ -205,7 +205,7 @@ export default function HowItWorksSection() {
                     </p>
 
                     {/* Footer */}
-                    <div className="mt-auto flex items-center gap-2 pt-5 text-xs font-semibold text-[#286d58]">
+                    <div className="mt-auto flex items-center gap-2 pt-5 text-[13px] font-semibold text-[#286d58]">
                       <Icon
                         className="size-4 shrink-0"
                         strokeWidth={2}

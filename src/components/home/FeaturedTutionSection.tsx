@@ -59,7 +59,7 @@ const tuitionData = [
     students: "48 students",
     extra: "Stripe Monthly Escrow",
     price: "3,500",
-    period: "/mo",
+    period: "/monthly",
     color: "bg-emerald-100 text-emerald-700",
     avatar: "bg-orange-100",
   },
@@ -82,7 +82,7 @@ const tuitionData = [
     students: "32 students",
     extra: "3 Slots Left",
     price: "12,000",
-    period: "/mo",
+    period: "/monthly",
     color: "bg-orange-100 text-orange-700",
     avatar: "bg-teal-100",
   },
@@ -105,7 +105,7 @@ const tuitionData = [
     students: "64 students",
     extra: "Recorded Sessions",
     price: "4,000",
-    period: "/mo",
+    period: "/monthly",
     color: "bg-emerald-100 text-emerald-700",
     avatar: "bg-blue-100",
   },
@@ -128,7 +128,7 @@ const tuitionData = [
     students: "51 students",
     extra: "DMC Notes Included",
     price: "4,500",
-    period: "/mo",
+    period: "/monthly",
     color: "bg-emerald-100 text-emerald-700",
     avatar: "bg-orange-100",
   },
@@ -151,7 +151,7 @@ const tuitionData = [
     students: "89 students",
     extra: "Mock Test Included",
     price: "6,000",
-    period: "/mo",
+    period: "/monthly",
     color: "bg-orange-100 text-orange-700",
     avatar: "bg-indigo-100",
   },
@@ -174,7 +174,7 @@ const tuitionData = [
     students: "27 students",
     extra: "Individual Attention",
     price: "9,000",
-    period: "/mo",
+    period: "/monthly",
     color: "bg-emerald-100 text-emerald-700",
     avatar: "bg-amber-100",
   },
@@ -191,15 +191,24 @@ const tabs = [
 export default function FeaturedTutionSection() {
   const [activeTab, setActiveTab] = useState("all");
 
-  const filteredTuitions =
-    activeTab === "all"
-      ? tuitionData
-      : tuitionData.filter(
-          (item) => item.category === activeTab
-        );
+  const filteredTuitions = tuitionData.filter((item) => {
+    if (activeTab === "all") return true;
+
+    if (activeTab === "hsc")
+      return /hsc/i.test(
+        `${item.subject} ${item.title} ${item.description}`
+      );
+
+    if (activeTab === "level")
+      return /cambridge|edexcel|igcse|caie|a-level|o-level/i.test(
+        `${item.subject} ${item.title} ${item.description}`
+      );
+
+    return item.category === activeTab;
+  });
 
   return (
-    <section className="min-h-screen bg-[#f8f9ff] px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+    <section className="bg-[#f8f9ff] px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
       <div className="mx-auto max-w-[1280px]">
 
         {/* Header Section */}
@@ -211,7 +220,7 @@ export default function FeaturedTutionSection() {
             </p>
 
             <h1 className="text-3xl font-bold leading-tight tracking-tight text-[#111c35] sm:text-4xl">
-              Featured Tuition & Mentorship
+              Featured Tuition & Mentorship{" "}
               <br className="hidden sm:block" />
               Batches
             </h1>
@@ -234,7 +243,7 @@ export default function FeaturedTutionSection() {
                   <TabsTrigger
                     key={tab.value}
                     value={tab.value}
-                    className="rounded-lg px-3.5 text-xs font-medium text-slate-600 sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1767d1] data-[state=active]:shadow-sm"
+                    className="rounded-lg px-3.5 text-[13px] font-medium text-slate-600 sm:text-sm data-[state=active]:bg-white data-[state=active]:text-[#1767d1] data-[state=active]:shadow-sm"
                   >
                     {tab.label}
                   </TabsTrigger>
@@ -262,7 +271,7 @@ export default function FeaturedTutionSection() {
                     {item.subject}
                   </Badge>
 
-                  <span className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-slate-600">
+                  <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-slate-600">
                     {item.category === "home" ? (
                       <Home className="h-3.5 w-3.5" />
                     ) : (
@@ -290,7 +299,7 @@ export default function FeaturedTutionSection() {
                     return (
                       <div
                         key={index}
-                        className="flex items-start gap-2.5 text-xs leading-5 text-[#53647e] sm:text-[13px]"
+                        className="flex items-start gap-2.5 text-[13px] leading-5 text-[#53647e] sm:text-sm"
                       >
                         <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[#277c85]" />
                         <span>{feature.text}</span>
@@ -313,7 +322,7 @@ export default function FeaturedTutionSection() {
                     <h4 className="truncate text-sm font-bold text-[#18243b]">
                       {item.tutor}
                     </h4>
-                    <p className="mt-0.5 truncate text-xs text-slate-500">
+                    <p className="mt-0.5 truncate text-[13px] text-slate-500">
                       {item.qualification}
                     </p>
                   </div>
@@ -321,13 +330,13 @@ export default function FeaturedTutionSection() {
 
                 {/* Rating and Extra Information */}
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-slate-200 pt-4">
-                  <div className="flex items-center gap-1.5 text-xs text-orange-600">
+                  <div className="flex items-center gap-1.5 text-[13px] text-orange-600">
                     <Star className="h-3.5 w-3.5 fill-orange-500 text-orange-500" />
                     <span className="font-semibold">{item.rating}</span>
                     <span>({item.students})</span>
                   </div>
 
-                  <span className="text-xs text-slate-500">
+                  <span className="text-[13px] text-slate-500">
                     {item.extra}
                   </span>
                 </div>
@@ -336,7 +345,7 @@ export default function FeaturedTutionSection() {
               {/* Price and Button */}
               <CardFooter className="flex items-end justify-between px-5 pb-5 pt-0 sm:px-6 sm:pb-6">
                 <div>
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-[13px] font-medium text-slate-500">
                     Fee
                   </p>
 
@@ -347,7 +356,7 @@ export default function FeaturedTutionSection() {
                       ৳ {item.price}
                     </span>
 
-                    <span className="text-xs text-slate-500">
+                    <span className="text-[13px] text-slate-500">
                       {item.period}
                     </span>
                   </div>
@@ -364,6 +373,12 @@ export default function FeaturedTutionSection() {
           ))}
 
         </div>
+
+        {filteredTuitions.length === 0 && (
+          <p className="mt-5 rounded-xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">
+            No listings found in this category yet. Check back soon.
+          </p>
+        )}
 
         {/* Explore Button */}
         <div className="mt-8 flex justify-center">

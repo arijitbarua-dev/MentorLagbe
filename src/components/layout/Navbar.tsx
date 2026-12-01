@@ -50,7 +50,7 @@ export default function Navbar() {
             <Link
               key={link.name}
               href={link.href}
-              className={`relative py-2 text-[12px] font-medium transition-colors hover:text-[#004432] ${
+              className={`relative py-2 text-[13px] font-medium transition-colors hover:text-[#004432] ${
                 index === 0
                   ? "text-[#003D2C] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#003D2C]"
                   : "text-gray-700"
@@ -65,14 +65,14 @@ export default function Navbar() {
         <div className="hidden items-center gap-5 md:flex">
           <Link
             href="/sign-in"
-            className="text-[12px] font-medium text-gray-800 transition-colors hover:text-[#004432]"
+            className="text-[13px] font-medium text-gray-800 transition-colors hover:text-[#004432]"
           >
             Sign In
           </Link>
 
           <Link
             href="/sign-up"
-            className="flex h-[32px] items-center justify-center rounded-[10px] bg-[#003D2C] px-5 text-[12px] font-semibold text-white transition-colors hover:bg-[#00513B]"
+            className="flex h-[32px] items-center justify-center rounded-[10px] bg-[#003D2C] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#00513B]"
           >
             Sign Up
           </Link>
