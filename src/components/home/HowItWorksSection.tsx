@@ -147,12 +147,12 @@ export default function HowItWorksSection() {
         >
           <div className="mb-8 flex w-full justify-center sm:mb-10">
 
-            <TabsList className="mx-auto grid h-12 w-full max-w-[420px] grid-cols-2 items-center gap-1 rounded-2xl border-0 bg-[#e7ebfc] p-1.5 shadow-none">
+            <TabsList className="mx-auto grid h-12 w-full max-w-[440px] grid-cols-2 items-center gap-1 rounded-2xl border-0 bg-[#e8ecfc] p-1.5 shadow-[0_2px_10px_rgba(16,27,53,0.03)] group-data-horizontal/tabs:h-12">
 
               {/* Students Tab */}
               <TabsTrigger
                 value="students"
-                className="h-10 min-w-0 whitespace-nowrap rounded-xl border-0 bg-transparent px-2 font-sans text-[13px] font-medium text-[#52617c] shadow-none transition-all duration-200 hover:bg-white/50 data-[state=active]:bg-white data-[state=active]:font-bold data-[state=active]:text-[#194b3e] data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
+                className="h-full min-w-0 whitespace-nowrap rounded-xl border-0 bg-transparent px-3 font-sans text-[13px] font-medium text-[#52617c] shadow-none transition-all duration-200 hover:text-[#101b35] data-active:bg-white data-active:font-semibold data-active:text-[#101b35] data-active:shadow-[0_1px_4px_rgba(16,27,53,0.08)] sm:px-5 sm:text-sm"
               >
                 For Students & Parents
               </TabsTrigger>
@@ -160,7 +160,7 @@ export default function HowItWorksSection() {
               {/* Tutors Tab */}
               <TabsTrigger
                 value="tutors"
-                className="h-10 min-w-0 whitespace-nowrap rounded-xl border-0 bg-transparent px-2 font-sans text-[13px] font-medium text-[#52617c] shadow-none transition-all duration-200 hover:bg-white/50 data-[state=active]:bg-white data-[state=active]:font-bold data-[state=active]:text-[#194b3e] data-[state=active]:shadow-sm sm:px-4 sm:text-sm"
+                className="h-full min-w-0 whitespace-nowrap rounded-xl border-0 bg-transparent px-3 font-sans text-[13px] font-medium text-[#52617c] shadow-none transition-all duration-200 hover:text-[#101b35] data-active:bg-white data-active:font-semibold data-active:text-[#101b35] data-active:shadow-[0_1px_4px_rgba(16,27,53,0.08)] sm:px-5 sm:text-sm"
               >
                 For Tutors & Mentors
               </TabsTrigger>
