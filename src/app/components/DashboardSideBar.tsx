@@ -8,6 +8,8 @@ import {
   ClipboardList,
   LayoutDashboard,
   LogOut,
+  SquarePen,
+  Users,
 } from "lucide-react";
 
 import {
@@ -24,10 +26,12 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 
+import { studentProfile } from "@/app/components/studentData";
+import { tutorProfile } from "@/app/components/tutorData";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
-const navItems = [
+const studentNavItems = [
   {
     name: "Overview",
     href: "/dashboard/student",
@@ -40,9 +44,36 @@ const navItems = [
   },
 ];
 
+const tutorNavItems = [
+  {
+    name: "Overview",
+    href: "/dashboard/tutor",
+    icon: LayoutDashboard,
+  },
+  {
+    name: "Post Tuition",
+    href: "/dashboard/tutor/post-tuition",
+    icon: SquarePen,
+  },
+  {
+    name: "My Tuitions",
+    href: "/dashboard/tutor/my-tuitions",
+    icon: ClipboardList,
+  },
+  {
+    name: "Applicants",
+    href: "/dashboard/tutor/applicants",
+    icon: Users,
+  },
+];
+
 export function DashboardSideBar() {
   const pathname = usePathname();
   const router = useRouter();
+
+  const isTutor = pathname.startsWith("/dashboard/tutor");
+  const navItems = isTutor ? tutorNavItems : studentNavItems;
+  const plan = (isTutor ? tutorProfile.plan : studentProfile.plan).toUpperCase();
 
   const handleSignOut = async () => {
     await authClient.signOut();
@@ -70,7 +101,7 @@ export function DashboardSideBar() {
           </span>
 
           <span className="rounded-md bg-[#d9f6eb] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#075b43] uppercase">
-            Free
+            {plan}
           </span>
         </Link>
       </SidebarHeader>
@@ -78,7 +109,7 @@ export function DashboardSideBar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] font-semibold tracking-[0.08em] uppercase">
-            Main Menu
+            {isTutor ? "Tutor Hub" : "Main Menu"}
           </SidebarGroupLabel>
 
           <SidebarGroupContent>
