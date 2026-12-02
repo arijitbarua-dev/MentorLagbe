@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 import {
   ClipboardList,
+  CreditCard,
   LayoutDashboard,
   LogOut,
   SquarePen,
@@ -67,13 +68,48 @@ const tutorNavItems = [
   },
 ];
 
+const adminNavItems = [
+  {
+    name: "Admin Overview",
+    href: "/dashboard/admin",
+    icon: LayoutDashboard,
+  },
+  {
+    name: "User Management",
+    href: "/dashboard/admin/users",
+    icon: Users,
+  },
+  {
+    name: "Tuitions",
+    href: "/dashboard/admin/tutions",
+    icon: ClipboardList,
+  },
+  {
+    name: "Transactions",
+    href: "/dashboard/admin/transactions",
+    icon: CreditCard,
+  },
+];
+
 export function DashboardSideBar() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isTutor = pathname.startsWith("/dashboard/tutor");
-  const navItems = isTutor ? tutorNavItems : studentNavItems;
-  const plan = (isTutor ? tutorProfile.plan : studentProfile.plan).toUpperCase();
+  const isAdmin = pathname.startsWith("/dashboard/admin");
+  const isTutor = !isAdmin && pathname.startsWith("/dashboard/tutor");
+  const navItems = isAdmin
+    ? adminNavItems
+    : isTutor
+      ? tutorNavItems
+      : studentNavItems;
+  const badge = isAdmin
+    ? "ADMIN"
+    : (isTutor ? tutorProfile.plan : studentProfile.plan).toUpperCase();
+  const groupLabel = isAdmin
+    ? "Administration"
+    : isTutor
+      ? "Tutor Hub"
+      : "Main Menu";
 
   const handleSignOut = async () => {
     await authClient.signOut();
@@ -100,8 +136,15 @@ export function DashboardSideBar() {
             MentorLagbe
           </span>
 
-          <span className="rounded-md bg-[#d9f6eb] px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-[#075b43] uppercase">
-            {plan}
+          <span
+            className={cn(
+              "rounded-md px-1.5 py-0.5 text-[9px] font-bold tracking-wide uppercase",
+              isAdmin
+                ? "bg-[#0b3d2c] text-white"
+                : "bg-[#d9f6eb] text-[#075b43]"
+            )}
+          >
+            {badge}
           </span>
         </Link>
       </SidebarHeader>
@@ -109,7 +152,7 @@ export function DashboardSideBar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel className="text-[10px] font-semibold tracking-[0.08em] uppercase">
-            {isTutor ? "Tutor Hub" : "Main Menu"}
+            {groupLabel}
           </SidebarGroupLabel>
 
           <SidebarGroupContent>

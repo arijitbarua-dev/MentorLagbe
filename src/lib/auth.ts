@@ -1,4 +1,5 @@
 import { betterAuth } from "better-auth";
+import { admin } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
@@ -18,4 +19,7 @@ export const auth = betterAuth({
     database: mongodbAdapter(db, {
         client,
     }),
+    // BetterAuth Admin plugin — exposes protected admin endpoints
+    // (/admin/list-users, /admin/set-role, ...) used by the User Management page.
+    plugins: [admin()],
 });
