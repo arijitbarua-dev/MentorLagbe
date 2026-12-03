@@ -9,6 +9,8 @@ import { ArrowRight, BadgeCheck, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { authClient } from "@/lib/auth-client";
+import { signInUser } from "@/lib/actions/user";
+import { dashboardPathFor } from "@/lib/dashboard";
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
@@ -54,18 +56,19 @@ export default function SignInPage() {
 
     setLoading(true);
     try {
-      const { error: signInError } = await authClient.signIn.email({
-        email: email.trim(),
+      const result = await signInUser({
+        email,
         password,
         rememberMe: remember,
       });
 
-      if (signInError) {
-        setError(signInError.message ?? "Unable to sign in. Please try again.");
+      if (!result.ok) {
+        setError(result.message ?? "Unable to sign in. Please try again.");
         return;
       }
 
-      router.push("/");
+      // Land on the dashboard that matches the user's role.
+      router.replace(dashboardPathFor(result.role));
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -77,9 +80,12 @@ export default function SignInPage() {
   async function handleGoogleSignIn() {
     setError(null);
     try {
+      document.cookie = "ml_signup_role=; path=/; max-age=0; SameSite=Lax";
       const { error: socialError } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        // Landed on by the OAuth callback; /dashboard forwards to the
+        // role-based dashboard route once the session exists.
+        callbackURL: "/dashboard",
       });
 
       if (socialError) {

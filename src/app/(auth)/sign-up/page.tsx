@@ -23,6 +23,7 @@ import {
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { authClient } from "@/lib/auth-client";
+import { signUpUser } from "@/lib/actions/user";
 
 function GoogleIcon({ className }: { className?: string }) {
   return (
@@ -107,18 +108,22 @@ export default function SignUpPage() {
 
     setLoading(true);
     try {
-      const { error: signUpError } = await authClient.signUp.email({
-        name: fullName.trim(),
-        email: email.trim(),
+      const result = await signUpUser({
+        fullName,
+        email,
         password,
+        accountType,
+        academicLevel,
+        school,
       });
 
-      if (signUpError) {
-        setError(signUpError.message ?? "Unable to create your account. Please try again.");
+      if (!result.ok) {
+        setError(result.message ?? "Unable to create your account. Please try again.");
         return;
       }
 
-      router.push("/");
+      // Account created — the requirement is to sign in afterwards.
+      router.replace("/sign-in");
       router.refresh();
     } catch {
       setError("Something went wrong. Please try again.");
@@ -130,9 +135,13 @@ export default function SignUpPage() {
   async function handleGoogleSignUp() {
     setError(null);
     try {
+      // Carry the selected Student/Tutor role across the Google OAuth redirect.
+      document.cookie = `ml_signup_role=${accountType}; path=/; max-age=600; SameSite=Lax`;
       const { error: socialError } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        // Landed on by the OAuth callback; /dashboard forwards to the
+        // role-based dashboard route once the session exists.
+        callbackURL: "/dashboard",
       });
 
       if (socialError) {

@@ -5,6 +5,7 @@ import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { ImagePlus, Info, Send, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { uploadTuitionBanner } from "@/lib/actions/upload";
 
 import {
   classLevelOptions,
@@ -56,35 +57,17 @@ const emptyValues: TuitionFormValues = {
   bannerUrl: "",
 };
 
-/** Uploads the banner image to ImgBB and returns the hosted URL. */
+/** Uploads the banner image to ImgBB (via a server action) and returns the hosted URL. */
 async function uploadToImgBB(file: File): Promise<string> {
-  const key = process.env.NEXT_PUBLIC_IMGBB_API_KEY;
+  const result = await uploadTuitionBanner(file);
 
-  if (!key) {
+  if (!result.ok || !result.url) {
     throw new Error(
-      "ImgBB API key is missing — set NEXT_PUBLIC_IMGBB_API_KEY in .env to upload banners."
+      result.message ?? "ImgBB upload failed. Please try another image."
     );
   }
 
-  const formData = new FormData();
-  formData.append("image", file);
-
-  const response = await fetch(`https://api.imgbb.com/1/upload?key=${key}`, {
-    method: "POST",
-    body: formData,
-  });
-
-  if (!response.ok) {
-    throw new Error("ImgBB upload failed. Please try another image.");
-  }
-
-  const json = (await response.json()) as { data?: { url?: string } };
-
-  if (!json.data?.url) {
-    throw new Error("ImgBB upload failed. Please try another image.");
-  }
-
-  return json.data.url;
+  return result.url;
 }
 
 function validate(values: TuitionFormValues): TuitionFormErrors {

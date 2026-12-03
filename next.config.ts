@@ -5,6 +5,13 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   reactCompiler: true,
+  experimental: {
+    serverActions: {
+      // Tuition banner uploads go through a server action (ImgBB) and are
+      // capped at 5MB in the UI; the framework default is 1MB.
+      bodySizeLimit: "10mb",
+    },
+  },
   turbopack: {
     rules: {
       "*.css": {
