@@ -21,7 +21,7 @@ export interface TuitionBatch {
   totalSeats: number;
   fee: number;
   feeType: FeeType;
-  ctaLabel: "View Syllabus" | "View Details" | "View Demo";
+  ctaLabel: "View Details";
   image: string;
   startDate: string;
   classDuration: string;
@@ -39,48 +39,6 @@ export interface TuitionBatch {
 }
 
 export const TUITION_BATCHES: TuitionBatch[] = [
-  {
-    id: "ml-buet-2026",
-    batchCode: "ML-BUET-2026",
-    category: "Engineering Admission",
-    subject: "Higher Mathematics & Mechanics",
-    classLevel: "Class 12 / Engineering Admission",
-    title: "BUET & Engineering Admission Advanced Calculus & Mechanics 2026",
-    mode: "Hybrid",
-    modeDetail: "Hybrid (Dhanmondi 8/A + Zoom Live)",
-    location: "Dhanmondi",
-    schedule: "3 Days/week (Fri, Sat, Mon • 07:30 PM)",
-    syllabusSummary:
-      "Includes 24 curated lecture sheets, differential shortcut techniques & weekly model tests.",
-    syllabusTopics: [
-      "Differential & Integral Calculus with Admission Shortcuts",
-      "Vector Mechanics, Statics & Rigid Body Dynamics",
-      "Conics, Complex Numbers & Coordinate Geometry",
-      "Weekly BUET-Pattern Written & MCQ Mock Evaluations",
-    ],
-    capacityLabel: "Batch capacity: 10/12 filled",
-    capacityHighlight: "2 seats left",
-    isLowSeats: true,
-    filledSeats: 10,
-    totalSeats: 12,
-    fee: 6500,
-    feeType: "Fixed Fee",
-    ctaLabel: "View Syllabus",
-    image: "/images/banner.png",
-    startDate: "Next Sunday",
-    classDuration: "90 mins",
-    studyMaterials: "24 Lecture Sheets Included",
-    tutor: {
-      name: "Ahsan Habib",
-      initials: "AH",
-      qualification: "BUET CSE '24 • Pro Mentor",
-      rating: 4.9,
-      reviewsCount: 86,
-      studentsMentored: "140+ Students",
-      responseRate: "98%",
-      bio: "With over 4 years of dedicated engineering admission coaching experience in Dhaka, Ahsan has guided dozens of students into BUET, CKRUET, and Dhaka University. His teaching philosophy emphasizes visual intuition in calculus and structured problem decomposition in mechanics.",
-    },
-  },
   {
     id: "ml-med-bio-2026",
     batchCode: "ML-MED-2026",
@@ -164,88 +122,6 @@ export const TUITION_BATCHES: TuitionBatch[] = [
     },
   },
   {
-    id: "ml-ielts-2026",
-    batchCode: "ML-IELTS-2026",
-    category: "English / IELTS",
-    subject: "IELTS & Spoken English",
-    classLevel: "IELTS / All Levels",
-    title: "IELTS Academic Band 8.0 & Spoken English Intensive Support",
-    mode: "Online Live",
-    modeDetail: "Online Live (Google Meet & Miro Board)",
-    location: "Online",
-    schedule: "2 Days/week (Evening Shift • 08:30 PM)",
-    syllabusSummary:
-      "Personalized speaking mock interviews, Cambridge test simulation & writing task feedback.",
-    syllabusTopics: [
-      "IELTS Writing Task 1 & Task 2 Band 8+ Structuring",
-      "1-on-1 Live Speaking Mock Interviews with Feedback",
-      "Reading Skimming, Scanning & True/False/NG Precision",
-      "Cambridge Official Practice Test Walkthroughs",
-    ],
-    capacityLabel: "Batch capacity: 6/12 slots",
-    capacityHighlight: "6 slots open",
-    filledSeats: 6,
-    totalSeats: 12,
-    fee: 4500,
-    feeType: "Fixed Fee",
-    ctaLabel: "View Demo",
-    image: "/images/banner.png",
-    startDate: "Next Monday",
-    classDuration: "75 mins",
-    studyMaterials: "Cambridge Mock Pack Included",
-    tutor: {
-      name: "Tanvir Hasan",
-      initials: "TH",
-      qualification: "IBA, DU • Verified Tutor",
-      rating: 4.9,
-      reviewsCount: 95,
-      studentsMentored: "180+ Students",
-      responseRate: "97%",
-      bio: "An IBA, Dhaka University graduate and IELTS 8.5 scorer, Tanvir helps university applicants and professionals achieve their target IELTS bands through structured feedback.",
-    },
-  },
-  {
-    id: "ml-cambridge-math-2026",
-    batchCode: "ML-CAIE-2026",
-    category: "O/A Level",
-    subject: "Mathematics & Mechanics",
-    classLevel: "O/A Level",
-    title: "Cambridge O & A Level Pure Mathematics & Mechanics Complete Care",
-    mode: "Online Live",
-    modeDetail: "Online Live (Zoom Interactive)",
-    location: "Online",
-    schedule: "2 Days/week (Fri & Sat • Morning 10:00 AM)",
-    syllabusSummary:
-      "10-year past paper breakdown, P1-P4 step-by-step solving & mark-scheme insights.",
-    syllabusTopics: [
-      "CAIE Pure Mathematics P1 & P3 Deep Concept Coverage",
-      "Mechanics M1 Kinematics, Forces & Energy",
-      "10-Year Topical Past Paper Solving Sessions",
-      "Examiner Report & Mark-Scheme Precision Training",
-    ],
-    capacityLabel: "Batch size",
-    capacityHighlight: "Small group (max 6 students)",
-    filledSeats: 4,
-    totalSeats: 6,
-    fee: 4500,
-    feeType: "Negotiable",
-    ctaLabel: "View Syllabus",
-    image: "/images/banner.png",
-    startDate: "Next Friday",
-    classDuration: "90 mins",
-    studyMaterials: "Topical Past Paper PDFs",
-    tutor: {
-      name: "Anisul Karim",
-      initials: "AK",
-      qualification: "IUT ME '20 • Edexcel Specialist",
-      rating: 4.9,
-      reviewsCount: 48,
-      studentsMentored: "80+ Students",
-      responseRate: "95%",
-      bio: "Anisul specializes in Cambridge CAIE and Edexcel Mathematics & Mechanics, helping English medium students secure A* grades with systematic past-paper practice.",
-    },
-  },
-  {
     id: "ml-ssc-sci-2026",
     batchCode: "ML-SSC-2026",
     category: "SSC Science",
@@ -290,5 +166,82 @@ export const TUITION_BATCHES: TuitionBatch[] = [
 
 export function getTuitionById(id: string): TuitionBatch | undefined {
   return TUITION_BATCHES.find((batch) => batch.id === id);
+}
+
+/** Converts a MongoDB `tutions` document into the UI `TuitionBatch` shape. */
+export function mapDbTuitionToBatch(doc: {
+  id: string;
+  title: string;
+  subject: string;
+  classLevel: string;
+  mode: string;
+  location: string;
+  timing?: string;
+  monthlyFee: number;
+  feeType?: "fixed" | "negotiable";
+  daysPerWeek: number;
+  bannerImage?: string;
+  description: string;
+  tutorName: string;
+}): TuitionBatch {
+  const normalizedMode: DeliveryMode =
+    doc.mode.toLowerCase() === "online"
+      ? "Online Live"
+      : doc.mode.toLowerCase() === "hybrid"
+        ? "Hybrid"
+        : "In-Person";
+
+  const initials = doc.tutorName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("") || "VT";
+
+  const scheduleParts = [`${doc.daysPerWeek || 3} Days/week`];
+  if (doc.timing) scheduleParts.push(doc.timing);
+
+  return {
+    id: doc.id,
+    batchCode: `ML-${doc.id.slice(-6).toUpperCase()}`,
+    category: doc.subject || "Tuition Batch",
+    subject: doc.subject,
+    classLevel: doc.classLevel,
+    title: doc.title,
+    mode: normalizedMode,
+    modeDetail: doc.location
+      ? `${normalizedMode} (${doc.location})`
+      : normalizedMode,
+    location: doc.location || (normalizedMode === "Online Live" ? "Online" : "Dhaka"),
+    schedule: scheduleParts.join(" • "),
+    syllabusSummary: doc.description,
+    syllabusTopics: [
+      `${doc.subject} core concepts & problem solving`,
+      `Tailored for ${doc.classLevel}`,
+      `Weekly progress tracking & assessments`,
+      `Interactive Q&A and doubt clearing`,
+    ],
+    capacityLabel: "Batch status",
+    capacityHighlight: "Open for enrollment",
+    filledSeats: 1,
+    totalSeats: 10,
+    fee: Number(doc.monthlyFee) || 0,
+    feeType: doc.feeType === "negotiable" ? "Negotiable" : "Fixed Fee",
+    ctaLabel: "View Details",
+    image: doc.bannerImage || "/images/banner.png",
+    startDate: "Flexible Start",
+    classDuration: "90 mins",
+    studyMaterials: "Curated Notes Included",
+    tutor: {
+      name: doc.tutorName || "Verified Tutor",
+      initials,
+      qualification: "Verified Mentor • MentorLagbe",
+      rating: 5.0,
+      reviewsCount: 1,
+      studentsMentored: "Active Mentor",
+      responseRate: "98%",
+      bio: doc.description,
+    },
+  };
 }
 

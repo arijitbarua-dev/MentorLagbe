@@ -4,6 +4,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 
 import {
@@ -23,6 +24,12 @@ const navLinks = [
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+
+  const isActive = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : pathname === href || pathname.startsWith(`${href}/`);
 
   return (
     <header className="w-full border-b border-gray-100 bg-white">
@@ -46,19 +53,22 @@ export default function Navbar() {
 
         {/* Desktop Navigation */}
         <div className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-6 md:flex lg:gap-7">
-          {navLinks.map((link, index) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className={`relative py-2 text-[13px] font-medium transition-colors hover:text-[#004432] ${
-                index === 0
-                  ? "text-[#003D2C] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#003D2C]"
-                  : "text-gray-700"
-              }`}
-            >
-              {link.name}
-            </Link>
-          ))}
+          {navLinks.map((link) => {
+            const active = isActive(link.href);
+            return (
+              <Link
+                key={link.name}
+                href={link.href}
+                className={`relative py-2 text-[13px] font-medium transition-colors hover:text-[#004432] ${
+                  active
+                    ? "text-[#003D2C] after:absolute after:bottom-0 after:left-0 after:h-[2px] after:w-full after:bg-[#003D2C]"
+                    : "text-gray-700"
+                }`}
+              >
+                {link.name}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Desktop Actions */}
@@ -101,14 +111,14 @@ export default function Navbar() {
 
               {/* Mobile Navigation Links */}
               <div className="mt-8 flex flex-col gap-5">
-                {navLinks.map((link, index) => (
+                {navLinks.map((link) => (
                   <Link
                     key={link.name}
                     href={link.href}
                     onClick={() => setOpen(false)}
                     className={`text-sm font-medium transition-colors hover:text-[#004432] ${
-                      index === 0
-                        ? "text-[#003D2C]"
+                      isActive(link.href)
+                        ? "font-semibold text-[#003D2C]"
                         : "text-gray-600"
                     }`}
                   >

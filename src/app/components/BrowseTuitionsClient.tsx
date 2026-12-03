@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
@@ -10,7 +10,12 @@ import {
   X,
 } from "lucide-react";
 
-import { TUITION_BATCHES } from "@/lib/tuitions-data";
+import {
+  mapDbTuitionToBatch,
+  TUITION_BATCHES,
+  type TuitionBatch,
+} from "@/lib/tuitions-data";
+import { fetchTutions } from "@/lib/actions/tuition";
 import { TuitionCard } from "@/app/components/TuitionCard";
 
 const PAGE_SIZE = 6;
@@ -60,11 +65,29 @@ export function BrowseTuitionsClient() {
   const [location, setLocation] = useState("All Locations");
   const [sortBy, setSortBy] = useState<SortOption>("highest-rated");
   const [page, setPage] = useState(1);
+  const [approvedDbBatches, setApprovedDbBatches] = useState<TuitionBatch[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const docs = await fetchTutions("approved");
+      if (!active || docs.length === 0) return;
+      setApprovedDbBatches(docs.map(mapDbTuitionToBatch));
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const allBatches = useMemo(
+    () => [...approvedDbBatches, ...TUITION_BATCHES],
+    [approvedDbBatches]
+  );
 
   const filteredBatches = useMemo(() => {
     const q = query.trim().toLowerCase();
 
-    const list = TUITION_BATCHES.filter((batch) => {
+    const list = allBatches.filter((batch) => {
       if (q) {
         const haystack = [
           batch.title,
@@ -97,7 +120,7 @@ export function BrowseTuitionsClient() {
       }
       return b.tutor.rating - a.tutor.rating;
     });
-  }, [query, subject, level, mode, location, sortBy]);
+  }, [allBatches, query, subject, level, mode, location, sortBy]);
 
   const totalPages = Math.max(1, Math.ceil(filteredBatches.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);

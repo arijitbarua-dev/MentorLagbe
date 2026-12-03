@@ -87,7 +87,8 @@ export async function signInUser(input: SignInInput): Promise<AuthFormResult> {
       },
     });
 
-    const role = (result.user as { role?: string }).role;
+    const userObj = result.user as { role?: string; accountType?: string };
+    const role = userObj.accountType === "admin" ? "admin" : userObj.role;
     return { ok: true, role };
   } catch (error) {
     return { ok: false, message: authErrorMessage(error) };

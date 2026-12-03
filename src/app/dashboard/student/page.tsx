@@ -1,3 +1,6 @@
+"use client";
+
+import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
@@ -5,21 +8,41 @@ import {
   Clock3,
   Crown,
   FileText,
+  GraduationCap,
   Mail,
-  MapPin,
   Pencil,
-  Phone,
+  School,
   Search,
 } from "lucide-react";
 
 import { ApplicationsTable } from "@/app/components/ApplicationsTable";
 import { DashboardStatCard } from "@/app/components/DashboardStatCard";
-import {
-  studentApplications,
-  studentProfile,
-} from "@/app/components/studentData";
+import { studentApplications } from "@/app/components/studentData";
+import { authClient } from "@/lib/auth-client";
 
 export default function StudentDashboard() {
+  const { data: session } = authClient.useSession();
+  const user = session?.user as
+    | {
+        name?: string;
+        email?: string;
+        plan?: string;
+        academicLevel?: string;
+        school?: string;
+      }
+    | undefined;
+
+  const displayName = user?.name || "Student";
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "S";
+  const planName = user?.plan === "pro" ? "Pro" : "Free";
+  const planBadge = planName.toUpperCase();
+
   const totalApplied = studentApplications.length;
   const accepted = studentApplications.filter(
     (application) => application.status === "accepted"
@@ -36,58 +59,56 @@ export default function StudentDashboard() {
           {/* Identity */}
           <div className="flex min-w-0 items-start gap-4">
             <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-bold text-[#0b3d2c]">
-              {studentProfile.initials}
+              {initials}
             </span>
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold text-white sm:text-2xl">
-                  {studentProfile.name}
+                  {displayName}
                 </h1>
 
                 <span className="rounded-md bg-[#d9f6eb] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#075b43]">
-                  {studentProfile.planBadge}
+                  {planBadge}
                 </span>
 
                 <BadgeCheck className="size-5 text-[#7be0b8]" />
               </div>
 
-              <p className="mt-1.5 text-[13px] text-[#b5e6d0]">
-                {studentProfile.classInfo}
-              </p>
+              {user?.academicLevel && (
+                <p className="mt-1.5 flex items-center gap-1.5 text-[13px] text-[#b5e6d0]">
+                  <GraduationCap className="size-3.5 shrink-0" />
+                  {user.academicLevel}
+                </p>
+              )}
 
-              <p className="mt-1 text-[13px] text-[#b5e6d0]">
-                {studentProfile.institution}
-              </p>
+              {user?.school && (
+                <p className="mt-1 flex items-center gap-1.5 text-[13px] text-[#b5e6d0]">
+                  <School className="size-3.5 shrink-0" />
+                  {user.school}
+                </p>
+              )}
 
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#cde9dd]">
-                <span className="flex items-center gap-1.5 break-all">
-                  <Mail className="size-3.5 shrink-0" />
-                  {studentProfile.email}
-                </span>
-
-                <span className="flex items-center gap-1.5">
-                  <MapPin className="size-3.5 shrink-0" />
-                  {studentProfile.location}
-                </span>
-
-                <span className="flex items-center gap-1.5">
-                  <Phone className="size-3.5 shrink-0" />
-                  {studentProfile.phone}
-                </span>
+                {user?.email && (
+                  <span className="flex items-center gap-1.5 break-all">
+                    <Mail className="size-3.5 shrink-0" />
+                    {user.email}
+                  </span>
+                )}
               </div>
             </div>
           </div>
 
           {/* Actions */}
           <div className="flex shrink-0 flex-wrap items-center gap-3">
-            <button
-              type="button"
+            <Link
+              href="/tutions"
               className="inline-flex h-10 items-center gap-2 rounded-lg bg-white px-4 text-sm font-semibold text-[#0b3d2c] transition-colors hover:bg-[#eef7f3]"
             >
               <Search className="size-4" />
               Find Tutor
-            </button>
+            </Link>
 
             <button
               type="button"
@@ -105,11 +126,7 @@ export default function StudentDashboard() {
         <DashboardStatCard
           label="Total Applied"
           value={totalApplied}
-          sub={
-            <span className="font-medium text-[#0f7a5f]">
-              +3 this week
-            </span>
-          }
+          sub="Live applications"
           icon={<FileText className="size-5 text-[#2563eb]" />}
           iconClassName="bg-[#e7f0ff]"
         />
@@ -132,10 +149,10 @@ export default function StudentDashboard() {
 
         <DashboardStatCard
           label="Plan Allowance"
-          value={studentProfile.plan}
+          value={planName}
           badge={
             <span className="rounded-full bg-[#d9f6eb] px-2 py-0.5 text-[10px] font-bold text-[#075b43]">
-              {studentProfile.plan} Plan
+              {planName} Plan
             </span>
           }
           sub={

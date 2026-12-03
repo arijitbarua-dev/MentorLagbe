@@ -17,5 +17,7 @@ export async function GET() {
   });
 
   if (!session) redirect("/sign-in");
-  redirect(dashboardPathFor((session.user as { role?: string }).role));
+  const userObj = session.user as { role?: string; accountType?: string };
+  const role = userObj.accountType === "admin" ? "admin" : userObj.role;
+  redirect(dashboardPathFor(role));
 }

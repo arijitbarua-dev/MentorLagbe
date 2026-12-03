@@ -6,19 +6,19 @@ import {
   BookOpen,
   CheckCircle2,
   Clock3,
+  GraduationCap,
   Infinity as InfinityIcon,
+  Mail,
   MapPin,
   Pencil,
+  School,
   Search,
-  Star,
 } from "lucide-react";
 
 import { DashboardStatCard } from "@/app/components/DashboardStatCard";
 import { useTutorStore } from "@/app/components/TutorStore";
-import {
-  FREE_PLAN_POST_LIMIT,
-  tutorProfile,
-} from "@/app/components/tutorData";
+import { FREE_PLAN_POST_LIMIT } from "@/app/components/tutorData";
+import { authClient } from "@/lib/auth-client";
 
 const modeLabels: Record<string, string> = {
   "in-person": "In-Person",
@@ -28,6 +28,24 @@ const modeLabels: Record<string, string> = {
 
 export default function TutorDashboard() {
   const { tuitions, applicants, plan } = useTutorStore();
+  const { data: session } = authClient.useSession();
+  const user = session?.user as
+    | {
+        name?: string;
+        email?: string;
+        academicLevel?: string;
+        school?: string;
+      }
+    | undefined;
+
+  const displayName = user?.name || "Tutor";
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "T";
 
   const total = tuitions.length;
   const approved = tuitions.filter(
@@ -48,42 +66,45 @@ export default function TutorDashboard() {
           {/* Identity */}
           <div className="flex min-w-0 items-start gap-4">
             <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-bold text-[#0b3d2c]">
-              {tutorProfile.initials}
+              {initials}
             </span>
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-xl font-bold text-white sm:text-2xl">
-                  {tutorProfile.name}
+                  {displayName}
                 </h1>
 
                 <span className="rounded-md bg-[#d9f6eb] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#075b43]">
-                  {tutorProfile.credentials}
-                </span>
-
-                <span className="rounded-md border border-white/40 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white/90">
-                  {tutorProfile.bestBadge}
+                  {plan.toUpperCase()} PLAN
                 </span>
               </div>
 
-              <p className="mt-1.5 text-[13px] text-[#b5e6d0]">
-                {tutorProfile.tagline}
-              </p>
+              {(user?.academicLevel || user?.school) && (
+                <p className="mt-1.5 flex flex-wrap items-center gap-3 text-[13px] text-[#b5e6d0]">
+                  {user.academicLevel && (
+                    <span className="flex items-center gap-1.5">
+                      <GraduationCap className="size-3.5 shrink-0" />
+                      {user.academicLevel}
+                    </span>
+                  )}
+                  {user.school && (
+                    <span className="flex items-center gap-1.5">
+                      <School className="size-3.5 shrink-0" />
+                      {user.school}
+                    </span>
+                  )}
+                </p>
+              )}
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#cde9dd]">
-                <span className="flex items-center gap-1.5">
-                  <MapPin className="size-3.5 shrink-0" />
-                  {tutorProfile.location}
-                </span>
-
-                <span className="flex items-center gap-1.5">
-                  <Star className="size-3.5 shrink-0 fill-[#fbbf24] text-[#fbbf24]" />
-                  <span className="font-semibold text-white">
-                    {tutorProfile.rating}
+              {user?.email && (
+                <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#cde9dd]">
+                  <span className="flex items-center gap-1.5 break-all">
+                    <Mail className="size-3.5 shrink-0" />
+                    {user.email}
                   </span>
-                  ({tutorProfile.reviews})
-                </span>
-              </div>
+                </div>
+              )}
             </div>
           </div>
 

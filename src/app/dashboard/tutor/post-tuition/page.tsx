@@ -16,6 +16,7 @@ import {
   type ApprovalStatus,
   type TuitionMode,
 } from "@/app/components/tutorData";
+import { createTuitionPost } from "@/lib/actions/tuition";
 
 export default function PostTuitionPage() {
   const router = useRouter();
@@ -28,7 +29,7 @@ export default function PostTuitionPage() {
     : Number.POSITIVE_INFINITY;
   const blocked = remaining <= 0;
 
-  const handleSubmit = (values: TuitionFormValues) => {
+  const handleSubmit = async (values: TuitionFormValues) => {
     // Free Plan tutors can create up to 2 tuition posts; Pro is unlimited.
     if (blocked) {
       setPlanError(
@@ -38,6 +39,25 @@ export default function PostTuitionPage() {
     }
 
     setPlanError(null);
+
+    const result = await createTuitionPost({
+      title: values.title.trim(),
+      subject: values.subject,
+      classLevel: values.classLevel,
+      mode: values.mode,
+      location: values.location.trim(),
+      timing: values.timing,
+      daysPerWeek: Number(values.daysPerWeek),
+      monthlyFee: Number(values.fee),
+      feeType: values.feeType,
+      bannerImage: values.bannerUrl || undefined,
+      description: values.description.trim(),
+    });
+
+    if (!result.ok) {
+      setPlanError(result.message ?? "Failed to submit tuition post.");
+      return;
+    }
 
     addTuition({
       title: values.title.trim(),

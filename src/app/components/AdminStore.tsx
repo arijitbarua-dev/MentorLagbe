@@ -4,17 +4,25 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import {
+  fetchAllUsers,
+  fetchTutions,
+  updateTutionApprovalStatus,
+  type DbTuition,
+  type DbUser,
+} from "@/lib/actions/tuition";
 
 import {
   adminTuitions,
   adminUsers,
-  platformStats,
+  emptyPlatformStats,
   type AdminTuition,
   type AdminUser,
   type PlatformStats,
@@ -34,34 +42,137 @@ type AdminStoreValue = {
 
 const AdminStoreContext = createContext<AdminStoreValue | null>(null);
 
+function mapDbToAdminUser(u: DbUser): AdminUser {
+  const initials =
+    u.name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "U";
+
+  const joinedAt = new Date(Date.parse(u.createdAt) || Date.now()).toLocaleDateString(
+    "en-GB",
+    { day: "2-digit", month: "short", year: "numeric" }
+  );
+
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    role: u.role,
+    status: "active",
+    plan: u.plan,
+    joinedAt,
+    initials,
+    location: u.school || "Bangladesh",
+  };
+}
+
+function mapDbToAdminTuition(doc: DbTuition): AdminTuition {
+  const modeNormalized = doc.mode.toLowerCase();
+  const mode: AdminTuition["mode"] =
+    modeNormalized === "online"
+      ? "online"
+      : modeNormalized === "hybrid"
+        ? "hybrid"
+        : "in-person";
+  const createdMs = Date.parse(doc.createdAt) || Date.now();
+  const formattedDate = new Date(createdMs).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  return {
+    id: doc.id,
+    title: doc.title,
+    subject: doc.subject,
+    classLevel: doc.classLevel,
+    mode,
+    location: doc.location || (mode === "online" ? "Online" : "Dhaka"),
+    fee: Number(doc.monthlyFee) || 0,
+    daysPerWeek: Number(doc.daysPerWeek) || 3,
+    tutorName: doc.tutorName || "Verified Tutor",
+    tutorEmail: doc.tutorEmail || "",
+    submittedAgo:
+      doc.approvalStatus === "approved"
+        ? "Approved"
+        : doc.approvalStatus === "rejected"
+          ? "Rejected"
+          : "Pending review",
+    submittedOn: formattedDate,
+    sortKey: createdMs,
+    approvalStatus: doc.approvalStatus,
+  };
+}
+
+function computeStats(users: AdminUser[], tuitions: AdminTuition[]): PlatformStats {
+  const students = users.filter((u) => u.role === "student").length;
+  const tutors = users.filter((u) => u.role === "tutor").length;
+  const admins = users.filter((u) => u.role === "admin").length;
+  const pendingTuitions = tuitions.filter(
+    (t) => t.approvalStatus === "pending"
+  ).length;
+  const approvedTuitions = tuitions.filter(
+    (t) => t.approvalStatus === "approved"
+  ).length;
+  const rejectedTuitions = tuitions.filter(
+    (t) => t.approvalStatus === "rejected"
+  ).length;
+
+  return {
+    totalUsers: users.length,
+    students,
+    tutors,
+    admins,
+    verifiedTutors: tutors,
+    pendingTuitions,
+    approvedTuitions,
+    rejectedTuitions,
+    totalTuitions: tuitions.length,
+    stripeRevenue: 0,
+    activeSubscriptions: users.filter((u) => u.plan === "Pro").length,
+  };
+}
+
 /**
  * Shared dashboard state for the admin routes
  * (Overview / User Management / Tuition Approval / Transactions).
- * Stat buckets move live whenever a moderation or role action happens.
  */
 export function AdminProvider({ children }: { children: ReactNode }) {
   const [users, setUsers] = useState<AdminUser[]>(adminUsers);
   const [tuitions, setTuitions] = useState<AdminTuition[]>(adminTuitions);
-  const [stats, setStats] = useState<PlatformStats>(platformStats);
+
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const [dbUsers, dbTuitions] = await Promise.all([
+        fetchAllUsers(),
+        fetchTutions(),
+      ]);
+      if (!active) return;
+
+      setUsers(dbUsers.map(mapDbToAdminUser));
+      setTuitions(dbTuitions.map(mapDbToAdminTuition));
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const stats = useMemo<PlatformStats>(
+    () =>
+      users.length === 0 && tuitions.length === 0
+        ? emptyPlatformStats
+        : computeStats(users, tuitions),
+    [users, tuitions]
+  );
 
   const setRole = useCallback(
     (id: string, role: UserRole) => {
       const user = users.find((item) => item.id === id);
       if (!user || user.role === role) return;
-
-      const previousRole = user.role;
-
-      // Move the user between platform role buckets (totals stay constant).
-      setStats((current) => {
-        const next = { ...current };
-        if (previousRole === "student") next.students -= 1;
-        if (previousRole === "tutor") next.tutors -= 1;
-        if (previousRole === "admin") next.admins -= 1;
-        if (role === "student") next.students += 1;
-        if (role === "tutor") next.tutors += 1;
-        if (role === "admin") next.admins += 1;
-        return next;
-      });
 
       setUsers((previous) =>
         previous.map((item) =>
@@ -69,15 +180,13 @@ export function AdminProvider({ children }: { children: ReactNode }) {
         )
       );
 
-      // Best-effort server sync via the BetterAuth Admin plugin —
-      // only when a live session exists (silent in the demo / signed-out state).
       void (async () => {
         try {
           const { data: session } = await authClient.getSession();
           if (!session?.user) return;
           await authClient.admin.setRole({ userId: id, role });
         } catch {
-          // No live auth session — the optimistic local update already applied.
+          // Ignore if Better Auth Admin call fails
         }
       })();
     },
@@ -89,25 +198,15 @@ export function AdminProvider({ children }: { children: ReactNode }) {
       const tuition = tuitions.find((item) => item.id === id);
       if (!tuition || tuition.approvalStatus === status) return;
 
-      const previousStatus = tuition.approvalStatus;
-
-      // Shift the platform moderation buckets by the decision delta.
-      setStats((current) => {
-        const next = { ...current };
-        if (previousStatus === "pending") next.pendingTuitions -= 1;
-        if (previousStatus === "approved") next.approvedTuitions -= 1;
-        if (previousStatus === "rejected") next.rejectedTuitions -= 1;
-        if (status === "pending") next.pendingTuitions += 1;
-        if (status === "approved") next.approvedTuitions += 1;
-        if (status === "rejected") next.rejectedTuitions += 1;
-        return next;
-      });
-
       setTuitions((previous) =>
         previous.map((item) =>
           item.id === id ? { ...item, approvalStatus: status } : item
         )
       );
+
+      if (/^[a-f0-9]{24}$/i.test(id)) {
+        void updateTutionApprovalStatus(id, status);
+      }
     },
     [tuitions]
   );

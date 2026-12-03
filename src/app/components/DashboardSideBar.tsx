@@ -27,8 +27,6 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar";
 
-import { studentProfile } from "@/app/components/studentData";
-import { tutorProfile } from "@/app/components/tutorData";
 import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
@@ -94,6 +92,11 @@ const adminNavItems = [
 export function DashboardSideBar() {
   const pathname = usePathname();
   const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const userPlan =
+    (session?.user as { plan?: string } | undefined)?.plan === "pro"
+      ? "PRO"
+      : "FREE";
 
   const isAdmin = pathname.startsWith("/dashboard/admin");
   const isTutor = !isAdmin && pathname.startsWith("/dashboard/tutor");
@@ -102,9 +105,7 @@ export function DashboardSideBar() {
     : isTutor
       ? tutorNavItems
       : studentNavItems;
-  const badge = isAdmin
-    ? "ADMIN"
-    : (isTutor ? tutorProfile.plan : studentProfile.plan).toUpperCase();
+  const badge = isAdmin ? "ADMIN" : userPlan;
   const groupLabel = isAdmin
     ? "Administration"
     : isTutor

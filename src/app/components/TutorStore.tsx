@@ -4,23 +4,28 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
 
+import { authClient } from "@/lib/auth-client";
+import { fetchTutions, type DbTuition } from "@/lib/actions/tuition";
 import {
   tutorApplicants,
-  tutorProfile,
   tutorTuitions,
   type ApplicantStatus,
+  type TuitionMode,
   type TuitionPost,
+  type TutorApplicant,
+  type TutorPlan,
 } from "./tutorData";
 
 type TutorStoreValue = {
-  plan: (typeof tutorProfile)["plan"];
+  plan: TutorPlan;
   tuitions: TuitionPost[];
-  applicants: typeof tutorApplicants;
+  applicants: TutorApplicant[];
   addTuition: (tuition: Omit<TuitionPost, "id">) => void;
   updateTuition: (id: string, patch: Partial<TuitionPost>) => void;
   deleteTuition: (id: string) => void;
@@ -30,13 +35,73 @@ type TutorStoreValue = {
 
 const TutorStoreContext = createContext<TutorStoreValue | null>(null);
 
+function mapDbToTutorPost(doc: DbTuition): TuitionPost {
+  const modeNormalized = doc.mode.toLowerCase();
+  const mode: TuitionMode =
+    modeNormalized === "online"
+      ? "online"
+      : modeNormalized === "hybrid"
+        ? "hybrid"
+        : "in-person";
+  const createdMs = Date.parse(doc.createdAt) || Date.now();
+  const createdAt = new Date(createdMs).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  return {
+    id: doc.id,
+    title: doc.title,
+    subject: doc.subject,
+    classLevel: doc.classLevel,
+    mode,
+    location: doc.location,
+    timing: doc.timing ?? "",
+    daysPerWeek: Number(doc.daysPerWeek) || 3,
+    fee: Number(doc.monthlyFee) || 0,
+    feeType: doc.feeType === "negotiable" ? "negotiable" : "fixed",
+    description: doc.description,
+    bannerUrl: doc.bannerImage || undefined,
+    approvalStatus: doc.approvalStatus,
+    active: doc.isActive ?? true,
+    createdAt,
+  };
+}
+
 /**
  * Shared dashboard state for the tutor routes
  * (Overview / Post a Tuition / My Tuitions / Manage Applicants).
  */
 export function TutorProvider({ children }: { children: ReactNode }) {
+  const { data: session } = authClient.useSession();
+  const sessionUser = session?.user as
+    | { email?: string; plan?: string }
+    | undefined;
+
+  const plan: TutorPlan = sessionUser?.plan === "pro" ? "pro" : "free";
   const [tuitions, setTuitions] = useState<TuitionPost[]>(tutorTuitions);
-  const [applicants, setApplicants] = useState(tutorApplicants);
+  const [applicants, setApplicants] =
+    useState<TutorApplicant[]>(tutorApplicants);
+
+  useEffect(() => {
+    let active = true;
+    const email = sessionUser?.email?.toLowerCase();
+    if (!email) return;
+
+    void (async () => {
+      const docs = await fetchTutions();
+      if (!active) return;
+      const mine = docs
+        .filter((d) => d.tutorEmail?.toLowerCase() === email)
+        .map(mapDbToTutorPost);
+      setTuitions(mine);
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [sessionUser?.email]);
 
   const addTuition = useCallback((tuition: Omit<TuitionPost, "id">) => {
     setTuitions((previous) => [
@@ -83,7 +148,7 @@ export function TutorProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo<TutorStoreValue>(
     () => ({
-      plan: tutorProfile.plan,
+      plan,
       tuitions,
       applicants,
       addTuition,
@@ -93,6 +158,7 @@ export function TutorProvider({ children }: { children: ReactNode }) {
       setApplicantStatus,
     }),
     [
+      plan,
       tuitions,
       applicants,
       addTuition,
