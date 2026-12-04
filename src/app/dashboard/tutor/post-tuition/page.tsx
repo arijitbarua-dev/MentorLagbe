@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { CircleAlert, Infinity as InfinityIcon, Zap } from "lucide-react";
@@ -22,6 +22,11 @@ export default function PostTuitionPage() {
   const router = useRouter();
   const { plan, tuitions, addTuition } = useTutorStore();
   const [planError, setPlanError] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const isFree = plan === "free";
   const remaining = isFree
@@ -104,7 +109,9 @@ export default function PostTuitionPage() {
         </span>
 
         <p className="min-w-0 flex-1 text-[13px] font-medium text-[#26334a]">
-          {isFree ? (
+          {!mounted ? (
+            <>Loading plan quota...</>
+          ) : isFree ? (
             <>
               Free Plan — you can create{" "}
               <span className="font-bold">

@@ -146,7 +146,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    void (async () => {
+    const load = async () => {
       const [dbUsers, dbTuitions] = await Promise.all([
         fetchAllUsers(),
         fetchTutions(),
@@ -155,9 +155,22 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
       setUsers(dbUsers.map(mapDbToAdminUser));
       setTuitions(dbTuitions.map(mapDbToAdminTuition));
-    })();
+    };
+
+    void load();
+
+    // Re-fetch whenever the admin comes back to this tab so freshly submitted
+    // tutor posts appear immediately without a manual page reload.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+
     return () => {
       active = false;
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
 

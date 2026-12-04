@@ -89,17 +89,29 @@ export function TutorProvider({ children }: { children: ReactNode }) {
     const email = sessionUser?.email?.toLowerCase();
     if (!email) return;
 
-    void (async () => {
+    const load = async () => {
       const docs = await fetchTutions();
       if (!active) return;
       const mine = docs
         .filter((d) => d.tutorEmail?.toLowerCase() === email)
         .map(mapDbToTutorPost);
       setTuitions(mine);
-    })();
+    };
+
+    void load();
+
+    // Re-fetch on tab focus so admin decisions (approved / rejected) show up
+    // as soon as the tutor returns to this tab.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
 
     return () => {
       active = false;
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [sessionUser?.email]);
 

@@ -161,7 +161,9 @@ export function TuitionForm({
   const [errors, setErrors] = useState<TuitionFormErrors>({});
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const set = <K extends keyof TuitionFormValues>(
@@ -211,21 +213,30 @@ export function TuitionForm({
     void handleFile(event.dataTransfer.files?.[0]);
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const validationErrors = validate(values);
     setErrors(validationErrors);
 
-    if (Object.keys(validationErrors).length > 0) return;
+    if (Object.keys(validationErrors).length > 0) {
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
 
-    void onSubmit(values);
+    setSubmitting(true);
+    try {
+      await onSubmit(values);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const online = values.mode === "online";
+  const hasErrors = Object.keys(errors).length > 0;
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate>
       {/* 01 — Basic Overview */}
       <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(16,24,40,0.04)] sm:p-5">
         <SectionHeading step="01" title="Basic Overview" tag="Core Parameters" />
@@ -598,12 +609,18 @@ export function TuitionForm({
 
         <button
           type="submit"
-          disabled={uploading}
+          disabled={uploading || submitting}
           className="inline-flex h-11 items-center gap-2 rounded-lg bg-[#0b3d2c] px-5 text-sm font-semibold text-white transition-colors hover:bg-[#0f5440] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Send className="size-4" />
-          {submitLabel}
+          {submitting ? "Submitting..." : submitLabel}
         </button>
+
+        {hasErrors && (
+          <span className="text-xs font-semibold text-red-600">
+            Please complete all required fields highlighted above.
+          </span>
+        )}
 
         {footerNote}
       </div>

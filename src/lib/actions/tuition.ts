@@ -5,7 +5,10 @@ import { revalidatePath } from "next/cache";
 
 import { auth } from "@/lib/auth";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE =
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://127.0.0.1:5000";
 
 export type DbTuitionStatus = "pending" | "approved" | "rejected";
 
@@ -50,14 +53,27 @@ export async function createTuitionPost(input: CreateTuitionInput): Promise<{
   data?: DbTuition;
   message?: string;
 }> {
+  let tutorName = "Verified Tutor";
+  let tutorEmail = "";
+
   try {
     const session = await auth.api.getSession({
       headers: await headers(),
     });
+    tutorName = session?.user?.name || "Verified Tutor";
+    tutorEmail = session?.user?.email || "";
+    if (!tutorEmail) {
+      console.warn("createTuitionPost: session returned no user email");
+    }
+  } catch (err) {
+    // Fall back to default tutor metadata if session lookup fails.
+    console.error(
+      "createTuitionPost: session lookup failed:",
+      err instanceof Error ? err.message : err
+    );
+  }
 
-    const tutorName = session?.user?.name || "Verified Tutor";
-    const tutorEmail = session?.user?.email || "";
-
+  try {
     const response = await fetch(`${API_BASE}/tutions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -82,12 +98,19 @@ export async function createTuitionPost(input: CreateTuitionInput): Promise<{
       };
     }
 
-    revalidatePath("/dashboard/admin/tutions");
+    try {
+      revalidatePath("/dashboard/admin/tutions");
+    } catch {
+      // Ignore revalidation errors in non-request contexts.
+    }
+
     return { ok: true, data: json.data };
-  } catch {
+  } catch (err) {
+    const detail = err instanceof Error ? err.message : "Unknown network error";
+    console.error("createTuitionPost error:", detail);
     return {
       ok: false,
-      message: "Could not reach backend server. Make sure mentorlagbe-server is running.",
+      message: `Could not reach backend server (${detail}). Make sure mentorlagbe-server is running on port 5000.`,
     };
   }
 }

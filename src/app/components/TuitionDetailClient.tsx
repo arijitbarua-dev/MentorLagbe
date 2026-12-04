@@ -29,12 +29,6 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
   const [applied, setApplied] = useState(false);
   const [bookmarked, setBookmarked] = useState(false);
 
-  const fillPercent = Math.min(
-    100,
-    Math.round((tuition.filledSeats / Math.max(1, tuition.totalSeats)) * 100)
-  );
-  const seatsLeft = Math.max(0, tuition.totalSeats - tuition.filledSeats);
-
   return (
     <main className="flex-1 bg-[#f6f8fb] pb-16 pt-6 sm:pt-8">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
@@ -60,7 +54,7 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
 
               <span className="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-[#fff1e6] px-3 py-1 text-xs font-semibold text-[#b54708] shadow-sm">
                 <Flame className="h-3.5 w-3.5 fill-[#f79009] text-[#f79009]" />
-                {tuition.capacityHighlight}
+                Open for enrollment
               </span>
             </div>
 
@@ -214,32 +208,6 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
                 / month
               </span>
             </p>
-
-            {/* Batch Capacity Box */}
-            <div className="mt-5 rounded-xl bg-[#f4f6fa] p-3.5">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="font-semibold text-[#344054]">
-                  Batch Capacity
-                </span>
-                <span className="font-bold text-[#101828]">
-                  {tuition.filledSeats}/{tuition.totalSeats} seats filled
-                </span>
-              </div>
-
-              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#e5e9f2]">
-                <div
-                  className="h-full rounded-full bg-[#0f3d2e] transition-all duration-300"
-                  style={{ width: `${fillPercent}%` }}
-                />
-              </div>
-
-              <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-[#b54708]">
-                <Flame className="h-3.5 w-3.5 text-[#f79009]" />
-                {seatsLeft > 0
-                  ? `${seatsLeft} ${seatsLeft === 1 ? "seat" : "seats"} remaining for this batch`
-                  : tuition.capacityHighlight}
-              </p>
-            </div>
 
             {/* Key Metadata Rows */}
             <dl className="mt-5 space-y-3 border-b border-[#eef2f6] pb-5 text-xs sm:text-sm">

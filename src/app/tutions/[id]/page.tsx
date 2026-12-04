@@ -7,6 +7,11 @@ import { TuitionDetailClient } from "@/app/components/TuitionDetailClient";
 import { fetchTutionById } from "@/lib/actions/tuition";
 import { getTuitionById, mapDbTuitionToBatch } from "@/lib/tuitions-data";
 
+// Tuition ids are only known at request time (and `Navbar` reads the current
+// path), so this detail route has no static shell to prerender. Opting out lets
+// the route block and render on demand instead of failing `next build`.
+export const instant = false;
+
 async function DynamicTuitionDetail({ id }: { id: string }) {
   const doc = await fetchTutionById(id);
   if (!doc || doc.approvalStatus !== "approved") {

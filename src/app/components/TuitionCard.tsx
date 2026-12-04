@@ -16,10 +16,6 @@ type TuitionCardProps = {
 };
 
 export function TuitionCard({ tuition }: TuitionCardProps) {
-  const fillPercent = Math.min(
-    100,
-    Math.round((tuition.filledSeats / Math.max(1, tuition.totalSeats)) * 100)
-  );
   const ModeIcon = tuition.mode === "In-Person" ? MapPin : Monitor;
 
   return (
@@ -98,29 +94,6 @@ export function TuitionCard({ tuition }: TuitionCardProps) {
         </strong>{" "}
         {tuition.syllabusSummary}
       </p>
-
-      {/* Capacity Progress */}
-      <div className="mt-4 pt-1">
-        <div className="mb-1.5 flex items-center justify-between gap-2 text-[11px]">
-          <span className="font-medium text-[#667085]">
-            {tuition.capacityLabel}
-          </span>
-          <span
-            className={`font-semibold ${
-              tuition.isLowSeats ? "text-[#b42318]" : "text-[#0c5c43]"
-            }`}
-          >
-            {tuition.capacityHighlight}
-          </span>
-        </div>
-
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#e5e9f2]">
-          <div
-            className="h-full rounded-full bg-[#0f3d2e] transition-all duration-300"
-            style={{ width: `${fillPercent}%` }}
-          />
-        </div>
-      </div>
 
       {/* Fee + Actions Footer */}
       <div className="mt-auto pt-4">

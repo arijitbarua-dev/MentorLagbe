@@ -53,8 +53,7 @@ const LOCATION_OPTIONS = [
 type SortOption =
   | "highest-rated"
   | "fee-low"
-  | "fee-high"
-  | "seats-available";
+  | "fee-high";
 
 export function BrowseTuitionsClient() {
   const [searchInput, setSearchInput] = useState("");
@@ -113,11 +112,6 @@ export function BrowseTuitionsClient() {
     return [...list].sort((a, b) => {
       if (sortBy === "fee-low") return a.fee - b.fee;
       if (sortBy === "fee-high") return b.fee - a.fee;
-      if (sortBy === "seats-available") {
-        const aLeft = a.totalSeats - a.filledSeats;
-        const bLeft = b.totalSeats - b.filledSeats;
-        return bLeft - aLeft;
-      }
       return b.tutor.rating - a.tutor.rating;
     });
   }, [allBatches, query, subject, level, mode, location, sortBy]);
@@ -327,7 +321,6 @@ export function BrowseTuitionsClient() {
                 <option value="highest-rated">Highest Rated</option>
                 <option value="fee-low">Fee: Low to High</option>
                 <option value="fee-high">Fee: High to Low</option>
-                <option value="seats-available">Most Seats Open</option>
               </select>
             </div>
           </div>
