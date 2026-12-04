@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import {
   CheckCircle2,
@@ -12,14 +12,40 @@ import {
 import { ApplicationsTable } from "@/app/components/ApplicationsTable";
 import { DashboardStatCard } from "@/app/components/DashboardStatCard";
 import {
+  mapDbToStudentApplication,
   studentApplications,
   type StudentApplication,
 } from "@/app/components/studentData";
+import {
+  cancelStudentApplication,
+  fetchStudentApplications,
+} from "@/lib/actions/application";
 
 export default function MyApplications() {
   const [applications, setApplications] = useState<StudentApplication[]>(
     studentApplications
   );
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const docs = await fetchStudentApplications();
+      if (!active) return;
+      setApplications(docs.map(mapDbToStudentApplication));
+    };
+    void load();
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, []);
 
   const stats = useMemo(
     () => ({
@@ -40,6 +66,9 @@ export default function MyApplications() {
           !(application.id === id && application.status === "pending")
       )
     );
+    if (/^[a-f0-9]{24}$/i.test(id)) {
+      void cancelStudentApplication(id);
+    }
   };
 
   return (

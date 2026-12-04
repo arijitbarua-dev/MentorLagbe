@@ -103,8 +103,10 @@ export default function TutorApplicantsPage() {
     (tuition) => tuition.active
   ).length;
 
-  const tuitionTitleOf = (id: string) =>
-    tuitions.find((tuition) => tuition.id === id)?.title ?? "Tuition removed";
+  const tuitionTitleOf = (applicant: TutorApplicant) =>
+    applicant.tuitionTitle ||
+    tuitions.find((tuition) => tuition.id === applicant.tuitionId)?.title ||
+    "Tuition Post";
 
   const tabs: { key: FilterTab; label: string; count: number }[] = [
     { key: "all", label: "All", count: counts.all },
@@ -262,7 +264,7 @@ export default function TutorApplicantsPage() {
                       Tuition:
                     </span>
                     <span className="font-semibold text-[#17233d]">
-                      {tuitionTitleOf(applicant.tuitionId)}
+                      {tuitionTitleOf(applicant)}
                     </span>
                     {tuition && (
                       <span className="font-bold text-[#0f7a5f]">

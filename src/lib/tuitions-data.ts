@@ -23,6 +23,7 @@ export interface TuitionBatch {
   studyMaterials: string;
   tutor: {
     name: string;
+    email?: string;
     initials: string;
     qualification: string;
     rating: number;
@@ -54,6 +55,7 @@ export function mapDbTuitionToBatch(doc: {
   bannerImage?: string;
   description: string;
   tutorName: string;
+  tutorEmail?: string;
 }): TuitionBatch {
   const normalizedMode: DeliveryMode =
     doc.mode.toLowerCase() === "online"
@@ -101,6 +103,7 @@ export function mapDbTuitionToBatch(doc: {
     studyMaterials: "Curated Notes Included",
     tutor: {
       name: doc.tutorName || "Verified Tutor",
+      email: doc.tutorEmail || "",
       initials,
       qualification: "Verified Mentor • MentorLagbe",
       rating: 5.0,

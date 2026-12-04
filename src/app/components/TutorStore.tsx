@@ -13,6 +13,11 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { fetchTutions, type DbTuition } from "@/lib/actions/tuition";
 import {
+  fetchTutorApplications,
+  updateApplicationStatus,
+  type DbApplication,
+} from "@/lib/actions/application";
+import {
   tutorApplicants,
   tutorTuitions,
   type ApplicantStatus,
@@ -69,6 +74,34 @@ function mapDbToTutorPost(doc: DbTuition): TuitionPost {
   };
 }
 
+function mapDbToTutorApplicant(doc: DbApplication): TutorApplicant {
+  const appliedMs = Date.parse(doc.appliedAt) || Date.now();
+  const appliedAt = new Date(appliedMs).toLocaleDateString("en-GB", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+  });
+
+  return {
+    id: doc.id,
+    tuitionId: doc.tuitionId,
+    tuitionTitle: doc.tuitionTitle,
+    name: doc.studentName,
+    email: doc.studentEmail,
+    phone: doc.studentPhone,
+    college: doc.studentCollege || doc.classLevel || "Student",
+    appliedAt: `Applied ${appliedAt}`,
+    schedule: doc.preferredSchedule || "Flexible",
+    note: doc.studentNote || "Interested in joining this tuition batch.",
+    prevResult: doc.subject || "—",
+    prevResultSub: doc.classLevel || "Student",
+    contact: doc.studentPhone,
+    residence: "—",
+    residenceSub: "",
+    status: doc.status,
+  };
+}
+
 /**
  * Shared dashboard state for the tutor routes
  * (Overview / Post a Tuition / My Tuitions / Manage Applicants).
@@ -90,12 +123,16 @@ export function TutorProvider({ children }: { children: ReactNode }) {
     if (!email) return;
 
     const load = async () => {
-      const docs = await fetchTutions();
+      const [docs, appDocs] = await Promise.all([
+        fetchTutions(),
+        fetchTutorApplications(),
+      ]);
       if (!active) return;
       const mine = docs
         .filter((d) => d.tutorEmail?.toLowerCase() === email)
         .map(mapDbToTutorPost);
       setTuitions(mine);
+      setApplicants(appDocs.map(mapDbToTutorApplicant));
     };
 
     void load();
@@ -154,6 +191,10 @@ export function TutorProvider({ children }: { children: ReactNode }) {
           applicant.id === id ? { ...applicant, status } : applicant
         )
       );
+
+      if (/^[a-f0-9]{24}$/i.test(id)) {
+        void updateApplicationStatus(id, status);
+      }
     },
     []
   );

@@ -29,6 +29,7 @@ export type TuitionPost = {
 export type TutorApplicant = {
   id: string;
   tuitionId: string;
+  tuitionTitle?: string;
   name: string;
   email: string;
   phone: string;

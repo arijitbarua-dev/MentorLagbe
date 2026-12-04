@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -17,7 +18,12 @@ import {
 
 import { ApplicationsTable } from "@/app/components/ApplicationsTable";
 import { DashboardStatCard } from "@/app/components/DashboardStatCard";
-import { studentApplications } from "@/app/components/studentData";
+import {
+  mapDbToStudentApplication,
+  studentApplications,
+  type StudentApplication,
+} from "@/app/components/studentData";
+import { fetchStudentApplications } from "@/lib/actions/application";
 import { authClient } from "@/lib/auth-client";
 
 export default function StudentDashboard() {
@@ -43,11 +49,35 @@ export default function StudentDashboard() {
   const planName = user?.plan === "pro" ? "Pro" : "Free";
   const planBadge = planName.toUpperCase();
 
-  const totalApplied = studentApplications.length;
-  const accepted = studentApplications.filter(
+  const [applications, setApplications] =
+    useState<StudentApplication[]>(studentApplications);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      const docs = await fetchStudentApplications();
+      if (!active) return;
+      setApplications(docs.map(mapDbToStudentApplication));
+    };
+    void load();
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user?.email]);
+
+  const totalApplied = applications.length;
+  const accepted = applications.filter(
     (application) => application.status === "accepted"
   ).length;
-  const pending = studentApplications.filter(
+  const pending = applications.filter(
     (application) => application.status === "pending"
   ).length;
 
@@ -178,7 +208,7 @@ export default function StudentDashboard() {
         </p>
 
         <div className="mt-4">
-          <ApplicationsTable applications={studentApplications} />
+          <ApplicationsTable applications={applications} showStatus />
         </div>
       </section>
     </div>
