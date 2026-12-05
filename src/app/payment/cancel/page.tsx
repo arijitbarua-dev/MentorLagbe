@@ -15,19 +15,12 @@ export default function CancelPage() {
           Payment Cancelled
         </h1>
         <p className="mt-1.5 text-center text-xs leading-relaxed text-[#667085] sm:text-sm">
-          Your Stripe checkout session was cancelled. No charges were made to
-          your account.
+          Your Stripe checkout was cancelled and no payment was made. Your
+          tuition application has not been submitted.
         </p>
 
         {/* Session Summary */}
         <section className="mt-6 space-y-3 rounded-xl border border-[#e5e9f2] bg-[#f8f9fc] p-4 text-xs">
-          <div className="flex items-center justify-between gap-3 border-b border-[#e5e9f2] pb-3">
-            <span className="text-[#667085]">Selected Plan</span>
-            <span className="text-sm font-bold text-[#101828]">
-              Pro Plan — BDT 499 /month
-            </span>
-          </div>
-
           <div className="flex items-center justify-between gap-3 border-b border-[#e5e9f2] pb-3">
             <span className="text-[#667085]">Charge Status</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#d9f6eb] px-2.5 py-0.5 text-[11px] font-semibold text-[#075b43]">
@@ -37,10 +30,10 @@ export default function CancelPage() {
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[#667085]">Session Status</span>
+            <span className="text-[#667085]">Application Status</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#ffedd5] px-2.5 py-0.5 text-[11px] font-semibold text-[#9a3412]">
               <Ban className="size-3" />
-              Cancelled
+              Not submitted
             </span>
           </div>
         </section>
@@ -48,10 +41,10 @@ export default function CancelPage() {
         {/* Actions */}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Link
-            href="/pricing"
+            href="/tutions"
             className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#194432] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#123325]"
           >
-            Return to Pricing
+            Browse Tuitions
             <ArrowRight className="size-3.5" />
           </Link>
 

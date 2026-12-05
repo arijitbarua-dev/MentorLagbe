@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -21,10 +21,8 @@ import {
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
-import {
-  fetchStudentApplications,
-  submitTuitionApplication,
-} from "@/lib/actions/application";
+import { fetchStudentApplications } from "@/lib/actions/application";
+import { startTuitionCheckout } from "@/lib/actions/payment";
 import type { TuitionBatch } from "@/lib/tuitions-data";
 
 type TuitionDetailClientProps = {
@@ -45,11 +43,7 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
   const isNonStudent = isLoggedIn && userRole !== "student";
 
   const [applied, setApplied] = useState(false);
-  const [showApplyForm, setShowApplyForm] = useState(false);
-  const [phone, setPhone] = useState("");
-  const [preferredSchedule, setPreferredSchedule] = useState(tuition.schedule);
-  const [studentNote, setStudentNote] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [redirecting, setRedirecting] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
   const [bookmarked, setBookmarked] = useState(false);
 
@@ -70,49 +64,36 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
     };
   }, [isLoggedIn, userRole, tuition.id]);
 
-  function handleApplyClick() {
+  async function handleApplyClick() {
+    if (redirecting) return;
+    setApplyError(null);
     if (!isLoggedIn) {
       router.push("/sign-in");
       return;
     }
     if (isNonStudent || applied) return;
-    setApplyError(null);
-    setShowApplyForm((prev) => !prev);
-  }
 
-  async function handleApplicationSubmit(e: FormEvent) {
-    e.preventDefault();
-    setApplyError(null);
-
-    if (!phone.trim()) {
-      setApplyError("Please enter your contact phone number.");
-      return;
-    }
-
-    setSubmitting(true);
+    setRedirecting(true);
     try {
-      const result = await submitTuitionApplication({
+      const result = await startTuitionCheckout({
         tuitionId: tuition.id,
         tuitionTitle: tuition.title,
-        subject: tuition.subject,
-        classLevel: tuition.classLevel,
         monthlyFee: tuition.fee,
-        tutorName: tuition.tutor.name,
-        tutorEmail: tuition.tutor.email ?? "",
-        studentPhone: phone.trim(),
-        preferredSchedule: preferredSchedule.trim() || tuition.schedule,
-        studentNote: studentNote.trim(),
       });
 
-      if (!result.ok) {
-        setApplyError(result.message ?? "Could not submit application.");
+      if (result.ok && result.url) {
+        window.location.href = result.url;
+        return; // Keep the button in its redirecting state while Stripe loads.
+      }
+      if (result.signIn) {
+        router.push("/sign-in");
         return;
       }
-
-      setApplied(true);
-      setShowApplyForm(false);
-    } finally {
-      setSubmitting(false);
+      setApplyError(result.message ?? "Could not start checkout.");
+      setRedirecting(false);
+    } catch {
+      setApplyError("Something went wrong. Please try again.");
+      setRedirecting(false);
     }
   }
 
@@ -334,7 +315,7 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
               <button
                 type="button"
                 onClick={handleApplyClick}
-                disabled={applied || isNonStudent}
+                disabled={applied || isNonStudent || redirecting}
                 className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${
                   applied
                     ? "bg-[#0c5c43] text-white"
@@ -348,6 +329,8 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
                     <CheckCircle2 className="h-4 w-4" />
                     Application Submitted
                   </>
+                ) : redirecting ? (
+                  "Redirecting to Stripe..."
                 ) : (
                   <>
                     Apply Now
@@ -362,73 +345,10 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
                 </p>
               )}
 
-              {showApplyForm && !applied && !isNonStudent && (
-                <form
-                  onSubmit={handleApplicationSubmit}
-                  className="space-y-3 rounded-xl border border-[#e5e9f2] bg-[#f8fafc] p-3.5"
-                >
-                  <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#344054]">
-                      Phone Number *
-                    </label>
-                    <input
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+880 17XX-XXXXXX"
-                      className="h-9 w-full rounded-lg border border-[#d0d5dd] bg-white px-2.5 text-xs text-[#101828] outline-none focus:border-[#0f3d2e]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#344054]">
-                      Preferred Schedule
-                    </label>
-                    <input
-                      type="text"
-                      value={preferredSchedule}
-                      onChange={(e) => setPreferredSchedule(e.target.value)}
-                      placeholder="e.g. Sun, Tue, Thu • 06:00 PM"
-                      className="h-9 w-full rounded-lg border border-[#d0d5dd] bg-white px-2.5 text-xs text-[#101828] outline-none focus:border-[#0f3d2e]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-[11px] font-semibold text-[#344054]">
-                      Learning Note (Optional)
-                    </label>
-                    <textarea
-                      rows={2}
-                      value={studentNote}
-                      onChange={(e) => setStudentNote(e.target.value)}
-                      placeholder="Briefly share your academic goals..."
-                      className="w-full rounded-lg border border-[#d0d5dd] bg-white p-2 text-xs text-[#101828] outline-none focus:border-[#0f3d2e]"
-                    />
-                  </div>
-
-                  {applyError && (
-                    <p className="text-xs font-medium text-red-600">
-                      {applyError}
-                    </p>
-                  )}
-
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowApplyForm(false)}
-                      className="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-[#d0d5dd] bg-white text-xs font-semibold text-[#344054] hover:bg-slate-50"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="submit"
-                      disabled={submitting}
-                      className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-[#0f3d2e] text-xs font-semibold text-white hover:bg-[#0b2f23] disabled:opacity-60"
-                    >
-                      {submitting ? "Submitting..." : "Confirm Apply"}
-                    </button>
-                  </div>
-                </form>
+              {applyError && !applied && (
+                <p className="rounded-lg bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-600">
+                  {applyError}
+                </p>
               )}
 
               <button

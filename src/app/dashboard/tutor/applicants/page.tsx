@@ -11,7 +11,6 @@ import {
   MapPin,
   Phone,
   Search,
-  UserCheck,
 } from "lucide-react";
 
 import { useTutorStore } from "@/app/components/TutorStore";
@@ -51,7 +50,7 @@ function initialsOf(name: string) {
 type FilterTab = "all" | ApplicantStatus;
 
 export default function TutorApplicantsPage() {
-  const { tuitions, applicants, setApplicantStatus } = useTutorStore();
+  const { tuitions, applicants } = useTutorStore();
 
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<FilterTab>("all");
@@ -290,9 +289,9 @@ export default function TutorApplicantsPage() {
                   </p>
                 </div>
 
-                {/* Details + actions */}
-                <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                  <div className="grid min-w-0 flex-1 gap-3 sm:grid-cols-3">
+                {/* Details */}
+                <div className="mt-4">
+                  <div className="grid min-w-0 gap-3 sm:grid-cols-3">
                     <div>
                       <p className="text-[9px] font-bold tracking-[0.06em] text-slate-400 uppercase">
                         Previous Result (SSC)
@@ -326,66 +325,6 @@ export default function TutorApplicantsPage() {
                         {applicant.residenceSub}
                       </p>
                     </div>
-                  </div>
-
-                  <div className="flex shrink-0 flex-wrap items-center gap-3">
-                    {applicant.status === "pending" ? (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setApplicantStatus(applicant.id, "accepted")
-                          }
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0b3d2c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0f5440]"
-                        >
-                          <UserCheck className="size-4" />
-                          Accept
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setApplicantStatus(applicant.id, "rejected")
-                          }
-                          className="text-sm font-semibold text-red-600 transition-colors hover:text-red-700"
-                        >
-                          Reject
-                        </button>
-                      </>
-                    ) : applicant.status === "accepted" ? (
-                      <>
-                        <button
-                          type="button"
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#0b3d2c] px-4 text-sm font-semibold text-[#0b3d2c] transition-colors hover:bg-[#f0f7f4]"
-                        >
-                          Schedule 1st Class
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setApplicantStatus(applicant.id, "rejected")
-                          }
-                          className="text-sm font-semibold text-red-600 transition-colors hover:text-red-700"
-                        >
-                          Reject / Reschedule
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setApplicantStatus(applicant.id, "accepted")
-                          }
-                          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#0b3d2c] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#0f5440]"
-                        >
-                          <UserCheck className="size-4" />
-                          Accept
-                        </button>
-                        <span className="text-sm font-medium text-slate-400">
-                          Rejected
-                        </span>
-                      </>
-                    )}
                   </div>
                 </div>
               </motion.article>

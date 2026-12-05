@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   BadgeCheck,
@@ -9,6 +13,7 @@ import {
   Star,
 } from "lucide-react";
 
+import { startTuitionCheckout } from "@/lib/actions/payment";
 import type { TuitionBatch } from "@/lib/tuitions-data";
 
 type TuitionCardProps = {
@@ -16,7 +21,37 @@ type TuitionCardProps = {
 };
 
 export function TuitionCard({ tuition }: TuitionCardProps) {
+  const router = useRouter();
+  const [redirecting, setRedirecting] = useState(false);
+  const [applyError, setApplyError] = useState<string | null>(null);
   const ModeIcon = tuition.mode === "In-Person" ? MapPin : Monitor;
+
+  async function handleApplyNow() {
+    if (redirecting) return;
+    setApplyError(null);
+    setRedirecting(true);
+    try {
+      const result = await startTuitionCheckout({
+        tuitionId: tuition.id,
+        tuitionTitle: tuition.title,
+        monthlyFee: tuition.fee,
+      });
+
+      if (result.ok && result.url) {
+        window.location.href = result.url;
+        return; // Keep the button in its redirecting state while Stripe loads.
+      }
+      if (result.signIn) {
+        router.push("/sign-in");
+        return;
+      }
+      setApplyError(result.message ?? "Could not start checkout.");
+      setRedirecting(false);
+    } catch {
+      setApplyError("Something went wrong. Please try again.");
+      setRedirecting(false);
+    }
+  }
 
   return (
     <article className="flex h-full flex-col rounded-2xl border border-[#e5e9f2] bg-white p-5 shadow-[0_2px_12px_rgba(16,24,40,0.03)] transition-all duration-200 hover:border-[#cbd5e1] hover:shadow-[0_8px_24px_rgba(16,24,40,0.06)]">
@@ -123,14 +158,28 @@ export function TuitionCard({ tuition }: TuitionCardProps) {
             {tuition.ctaLabel}
           </Link>
 
-          <Link
-            href={`/tutions/${tuition.id}?apply=1`}
-            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0f3d2e] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0b2f23]"
+          <button
+            type="button"
+            onClick={handleApplyNow}
+            disabled={redirecting}
+            className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#0f3d2e] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#0b2f23] disabled:cursor-wait disabled:opacity-70"
           >
-            Apply Now
-            <ArrowRight className="h-3.5 w-3.5" />
-          </Link>
+            {redirecting ? (
+              "Redirecting..."
+            ) : (
+              <>
+                Apply Now
+                <ArrowRight className="h-3.5 w-3.5" />
+              </>
+            )}
+          </button>
         </div>
+
+        {applyError && (
+          <p className="mt-2 text-[11px] font-medium leading-snug text-red-600">
+            {applyError}
+          </p>
+        )}
       </div>
     </article>
   );
