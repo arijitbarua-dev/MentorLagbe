@@ -185,13 +185,6 @@ export default function StudentDashboard() {
               {planName} Plan
             </span>
           }
-          sub={
-            <span className="inline-flex items-center gap-1 font-semibold text-[#2563eb]">
-              {totalApplied} / 25 applied
-              <ArrowRight className="size-3.5" />
-              Upgrade
-            </span>
-          }
           icon={<Crown className="size-5 text-[#7c3aed]" />}
           iconClassName="bg-[#efe7ff]"
         />
