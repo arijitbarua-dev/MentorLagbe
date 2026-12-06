@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, ChevronDown, Moon, Search } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { authClient } from "@/lib/auth-client";
@@ -59,27 +59,6 @@ export function DashboardTopBar({
       </div>
 
       <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-        {/* Notifications */}
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative flex size-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100"
-        >
-          <Bell className="size-5" />
-          <span className="absolute -top-0.5 -right-0.5 flex min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">
-            2
-          </span>
-        </button>
-
-        {/* Theme toggle placeholder */}
-        <button
-          type="button"
-          aria-label="Toggle dark mode"
-          className="flex size-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100"
-        >
-          <Moon className="size-5" />
-        </button>
-
         <div className="mx-1 hidden h-8 w-px bg-slate-200 sm:block" />
 
         {/* User chip */}

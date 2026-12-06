@@ -37,7 +37,9 @@ import {
   AvatarFallback,
 } from "@/components/ui/avatar";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { fetchTutions, type DbTuition } from "@/lib/actions/tuition";
 
 const tuitionData = [
   {
@@ -188,10 +190,67 @@ const tabs = [
   { label: "O/A Level", value: "level" },
 ];
 
+function mapDbFeatured(doc: DbTuition) {
+  const modeLower = doc.mode.toLowerCase();
+  const isHome = modeLower !== "online";
+  const initials =
+    doc.tutorName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0]?.toUpperCase() ?? "")
+      .join("") || "VT";
+
+  return {
+    id: doc.id,
+    subject: doc.subject,
+    type: modeLower === "online" ? "Online Batch" : modeLower === "hybrid" ? "Hybrid Batch" : "Home Tuition",
+    category: modeLower === "online" ? "online" : "home",
+    title: doc.title,
+    description: `Class Level: ${doc.classLevel}`,
+    features: [
+      {
+        icon: isHome ? MapPin : Monitor,
+        text: doc.location ? `${doc.mode} • ${doc.location}` : doc.mode,
+      },
+      {
+        icon: CalendarDays,
+        text: `${doc.daysPerWeek || 3} Days/Week${doc.timing ? ` • ${doc.timing}` : ""}`,
+      },
+    ],
+    tutor: doc.tutorName || "Verified Tutor",
+    qualification: "Verified Mentor • MentorLagbe",
+    initials,
+    rating: "4.9",
+    students: "Approved Batch",
+    extra: doc.feeType === "negotiable" ? "Negotiable" : "Fixed Fee",
+    price: Number(doc.monthlyFee || 0).toLocaleString(),
+    period: "/monthly",
+    color: "bg-emerald-100 text-emerald-700",
+    avatar: "bg-teal-100",
+  };
+}
+
 export default function FeaturedTutionSection() {
   const [activeTab, setActiveTab] = useState("all");
+  const [liveItems, setLiveItems] = useState<ReturnType<typeof mapDbFeatured>[]>([]);
 
-  const filteredTuitions = tuitionData.filter((item) => {
+  useEffect(() => {
+    let active = true;
+    void (async () => {
+      const docs = await fetchTutions("approved");
+      if (!active) return;
+      const activeApproved = docs.filter((d) => d.isActive !== false).slice(0, 6);
+      setLiveItems(activeApproved.map(mapDbFeatured));
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const sourceList = liveItems.length > 0 ? liveItems : tuitionData;
+
+  const filteredTuitions = sourceList.filter((item) => {
     if (activeTab === "all") return true;
 
     if (activeTab === "hsc")
@@ -259,9 +318,9 @@ export default function FeaturedTutionSection() {
           {filteredTuitions.map((item) => (
             <Card
               key={item.id}
-              className="group rounded-xl border border-[#e8eaf0] bg-white shadow-none transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+              className="group flex h-full flex-col rounded-xl border border-[#e8eaf0] bg-white shadow-none transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
             >
-              <CardContent className="p-5 sm:p-6">
+              <CardContent className="flex-1 p-5 sm:p-6">
 
                 {/* Subject and Tuition Type */}
                 <div className="mb-4 flex items-center justify-between gap-2">
@@ -362,12 +421,16 @@ export default function FeaturedTutionSection() {
                   </div>
                 </div>
 
-                <Button
-                  size="default"
-                  className="h-10 rounded-lg bg-[#a8efcd] px-5 text-sm font-semibold text-[#075b42] shadow-none hover:bg-[#8de6bc]"
+                <Link
+                  href={
+                    typeof item.id === "string"
+                      ? `/tutions/${item.id}`
+                      : "/tutions"
+                  }
+                  className="inline-flex h-10 items-center justify-center rounded-lg bg-[#a8efcd] px-5 text-sm font-semibold text-[#075b42] transition-colors hover:bg-[#8de6bc]"
                 >
                   View Details
-                </Button>
+                </Link>
               </CardFooter>
             </Card>
           ))}
@@ -382,12 +445,13 @@ export default function FeaturedTutionSection() {
 
         {/* Explore Button */}
         <div className="mt-8 flex justify-center">
-          <Button
-            className="h-12 rounded-lg bg-[#e1e8ff] px-7 text-sm font-semibold text-[#244c9b] shadow-none hover:bg-[#d3ddff]"
+          <Link
+            href="/tutions"
+            className="inline-flex h-12 items-center justify-center rounded-lg bg-[#e1e8ff] px-7 text-sm font-semibold text-[#244c9b] transition-colors hover:bg-[#d3ddff]"
           >
-            Explore All 420+ Approved Tuitions
+            Explore All Approved Tuitions
             <ChevronRight className="ml-2 h-4 w-4" />
-          </Button>
+          </Link>
         </div>
 
       </div>

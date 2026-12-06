@@ -1,11 +1,13 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
-import { auth } from "@/lib/auth";
+import { authHeaders, getAuthTokenAndUser } from "@/lib/actions/auth-header";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL;
+const API_BASE =
+  process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
+  "http://127.0.0.1:5000";
 
 export type CheckoutResult = {
   ok: boolean;
@@ -46,25 +48,9 @@ export async function startTuitionCheckout(input: {
   tuitionTitle: string;
   monthlyFee: number;
 }): Promise<CheckoutResult> {
-  let sessionUser:
-    | {
-        name?: string;
-        email?: string;
-        role?: string;
-        accountType?: string;
-      }
-    | undefined;
+  const { token, user: sessionUser } = await getAuthTokenAndUser();
 
-  try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    sessionUser = session?.user as typeof sessionUser;
-  } catch {
-    sessionUser = undefined;
-  }
-
-  if (!sessionUser?.email) {
+  if (!sessionUser?.email || !token) {
     return { ok: false, signIn: true, message: "Please sign in as a Student to apply." };
   }
 
@@ -80,7 +66,10 @@ export async function startTuitionCheckout(input: {
   try {
     const response = await fetch(`${API_BASE}/payments/checkout`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(token),
+      },
       body: JSON.stringify({
         tuitionId: input.tuitionId,
         tuitionTitle: input.tuitionTitle,
@@ -119,25 +108,9 @@ export async function startTuitionCheckout(input: {
  * tutors only) and returns the hosted payment URL to redirect the browser to.
  */
 export async function startProPlanCheckout(): Promise<CheckoutResult> {
-  let sessionUser:
-    | {
-        name?: string;
-        email?: string;
-        role?: string;
-        accountType?: string;
-      }
-    | undefined;
+  const { token, user: sessionUser } = await getAuthTokenAndUser();
 
-  try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    sessionUser = session?.user as typeof sessionUser;
-  } catch {
-    sessionUser = undefined;
-  }
-
-  if (!sessionUser?.email) {
+  if (!sessionUser?.email || !token) {
     return { ok: false, signIn: true, message: "Please sign in to subscribe." };
   }
 
@@ -156,7 +129,10 @@ export async function startProPlanCheckout(): Promise<CheckoutResult> {
   try {
     const response = await fetch(`${API_BASE}/payments/plan/checkout`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(token),
+      },
       body: JSON.stringify({
         userEmail: sessionUser.email,
         userName: sessionUser.name || "User",
@@ -250,16 +226,14 @@ export type DbPayment = {
  */
 export async function fetchPayments(): Promise<DbPayment[]> {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    const userObj = session?.user as
-      | { role?: string; accountType?: string }
-      | undefined;
-    const role = userObj?.accountType === "admin" ? "admin" : userObj?.role;
-    if (!session || role !== "admin") return [];
+    const { token, user } = await getAuthTokenAndUser();
+    const role = user?.accountType === "admin" ? "admin" : user?.role;
+    if (!token || role !== "admin") return [];
 
-    const response = await fetch(`${API_BASE}/payments`, { cache: "no-store" });
+    const response = await fetch(`${API_BASE}/payments`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
     if (!response.ok) return [];
     const json = (await response.json()) as {
       ok?: boolean;

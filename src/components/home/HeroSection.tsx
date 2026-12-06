@@ -1,7 +1,9 @@
 
 "use client";
 
+import { useState, type FormEvent } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Search, CheckCircle2 } from "lucide-react";
 import { motion } from "motion/react";
 
@@ -10,6 +12,15 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 
 export default function HeroSection() {
+  const router = useRouter();
+  const [searchTerm, setSearchTerm] = useState("");
+
+  function handleSearchSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const trimmed = searchTerm.trim();
+    router.push(trimmed ? `/tutions?q=${encodeURIComponent(trimmed)}` : "/tutions");
+  }
+
   const popularSubjects = [
     "Mathematics",
     "Physics",
@@ -59,19 +70,27 @@ export default function HeroSection() {
           </p>
 
           {/* Search Bar */}
-          <div className="mt-5 flex h-[52px] w-full max-w-[455px] items-center gap-2 rounded-xl border border-[#e7e9ee] bg-white p-1.5 shadow-sm">
+          <form
+            onSubmit={handleSearchSubmit}
+            className="mt-5 flex h-[52px] w-full max-w-[455px] items-center gap-2 rounded-xl border border-[#e7e9ee] bg-white p-1.5 shadow-sm"
+          >
             <Search className="ml-2 h-5 w-5 shrink-0 text-[#758096]" />
 
             <Input
               type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Search subject, class level or tutor"
               className="h-full min-w-0 border-0 bg-transparent px-1 text-[15px] text-[#26334a] shadow-none placeholder:text-[#8993a5] focus-visible:ring-0 focus-visible:ring-offset-0"
             />
 
-            <Button className="h-full shrink-0 rounded-lg bg-[#003c2b] px-4 text-[12px] font-semibold text-white hover:bg-[#07543e] sm:px-5 sm:text-[13px]">
+            <Button
+              type="submit"
+              className="h-full shrink-0 rounded-lg bg-[#003c2b] px-4 text-[12px] font-semibold text-white hover:bg-[#07543e] sm:px-5 sm:text-[13px]"
+            >
               Search Tuitions
             </Button>
-          </div>
+          </form>
 
           {/* Popular Subjects */}
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -83,6 +102,9 @@ export default function HeroSection() {
               <Badge
                 key={subject}
                 variant="secondary"
+                onClick={() =>
+                  router.push(`/tutions?q=${encodeURIComponent(subject)}`)
+                }
                 className="cursor-pointer rounded-md border-0 bg-[#e9edff] px-3 py-1.5 text-[12px] font-medium text-[#263c88] shadow-none hover:bg-[#dce3ff]"
               >
                 {subject}

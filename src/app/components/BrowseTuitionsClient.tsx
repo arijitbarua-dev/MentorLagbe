@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ChevronLeft,
   ChevronRight,
@@ -56,27 +57,77 @@ type SortOption =
   | "fee-high";
 
 export function BrowseTuitionsClient() {
-  const [searchInput, setSearchInput] = useState("");
-  const [query, setQuery] = useState("");
-  const [subject, setSubject] = useState("All Subjects");
-  const [level, setLevel] = useState("All Levels");
-  const [mode, setMode] = useState("All Modes");
-  const [location, setLocation] = useState("All Locations");
-  const [sortBy, setSortBy] = useState<SortOption>("highest-rated");
-  const [page, setPage] = useState(1);
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const initialQ = searchParams.get("q") ?? "";
+  const initialSubject = searchParams.get("subject") ?? "All Subjects";
+  const initialLevel = searchParams.get("level") ?? "All Levels";
+  const initialMode = searchParams.get("mode") ?? "All Modes";
+  const initialLocation = searchParams.get("location") ?? "All Locations";
+  const initialSort = (searchParams.get("sort") as SortOption) || "highest-rated";
+  const initialPage = Math.max(1, Number(searchParams.get("page") || "1") || 1);
+
+  const [searchInput, setSearchInput] = useState(initialQ);
+  const [query, setQuery] = useState(initialQ);
+  const [subject, setSubject] = useState(initialSubject);
+  const [level, setLevel] = useState(initialLevel);
+  const [mode, setMode] = useState(initialMode);
+  const [location, setLocation] = useState(initialLocation);
+  const [sortBy, setSortBy] = useState<SortOption>(initialSort);
+  const [page, setPage] = useState(initialPage);
   const [approvedDbBatches, setApprovedDbBatches] = useState<TuitionBatch[]>([]);
+
+  const syncUrl = useCallback(
+    (next: {
+      q?: string;
+      subject?: string;
+      level?: string;
+      mode?: string;
+      location?: string;
+      sort?: SortOption;
+      page?: number;
+    }) => {
+      const params = new URLSearchParams();
+      const qVal = (next.q ?? query).trim();
+      const subVal = next.subject ?? subject;
+      const lvlVal = next.level ?? level;
+      const modeVal = next.mode ?? mode;
+      const locVal = next.location ?? location;
+      const sortVal = next.sort ?? sortBy;
+      const pageVal = next.page ?? page;
+
+      if (qVal) params.set("q", qVal);
+      if (subVal !== "All Subjects") params.set("subject", subVal);
+      if (lvlVal !== "All Levels") params.set("level", lvlVal);
+      if (modeVal !== "All Modes") params.set("mode", modeVal);
+      if (locVal !== "All Locations") params.set("location", locVal);
+      if (sortVal !== "highest-rated") params.set("sort", sortVal);
+      if (pageVal > 1) params.set("page", String(pageVal));
+
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [query, subject, level, mode, location, sortBy, page, pathname, router]
+  );
 
   useEffect(() => {
     let active = true;
     void (async () => {
       const docs = await fetchTutions("approved");
       if (!active || docs.length === 0) return;
-      setApprovedDbBatches(docs.map(mapDbTuitionToBatch));
+      const activeOnly = docs.filter((d) => d.isActive !== false);
+      setApprovedDbBatches(activeOnly.map(mapDbTuitionToBatch));
     })();
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    syncUrl({});
+  }, [syncUrl]);
 
   const allBatches = useMemo(
     () => [...approvedDbBatches, ...TUITION_BATCHES],

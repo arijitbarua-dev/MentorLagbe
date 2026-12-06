@@ -5,6 +5,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 
 import {
+  Bookmark,
   ClipboardList,
   CreditCard,
   LayoutDashboard,
@@ -40,6 +41,11 @@ const studentNavItems = [
     name: "My Applications",
     href: "/dashboard/student/my-applications",
     icon: ClipboardList,
+  },
+  {
+    name: "Saved Tuitions",
+    href: "/dashboard/student/saved-tuitions",
+    icon: Bookmark,
   },
 ];
 

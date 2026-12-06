@@ -1,9 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
-import { auth } from "@/lib/auth";
+import { authHeaders, getAuthTokenAndUser } from "@/lib/actions/auth-header";
 
 const API_BASE =
   process.env.BACKEND_URL ||
@@ -53,30 +52,17 @@ export async function createTuitionPost(input: CreateTuitionInput): Promise<{
   data?: DbTuition;
   message?: string;
 }> {
-  let tutorName = "Verified Tutor";
-  let tutorEmail = "";
-
-  try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    tutorName = session?.user?.name || "Verified Tutor";
-    tutorEmail = session?.user?.email || "";
-    if (!tutorEmail) {
-      console.warn("createTuitionPost: session returned no user email");
-    }
-  } catch (err) {
-    // Fall back to default tutor metadata if session lookup fails.
-    console.error(
-      "createTuitionPost: session lookup failed:",
-      err instanceof Error ? err.message : err
-    );
-  }
+  const { token, user } = await getAuthTokenAndUser();
+  const tutorName = user?.name || "Verified Tutor";
+  const tutorEmail = user?.email || "";
 
   try {
     const response = await fetch(`${API_BASE}/tutions`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(token),
+      },
       body: JSON.stringify({
         ...input,
         tutorName,
@@ -159,7 +145,11 @@ export type DbUser = {
 /** Fetches registered users from the backend MongoDB `user` collection. */
 export async function fetchAllUsers(): Promise<DbUser[]> {
   try {
-    const response = await fetch(`${API_BASE}/users`, { cache: "no-store" });
+    const { token } = await getAuthTokenAndUser();
+    const response = await fetch(`${API_BASE}/users`, {
+      headers: authHeaders(token),
+      cache: "no-store",
+    });
     if (!response.ok) return [];
     const json = (await response.json()) as { ok?: boolean; data?: DbUser[] };
     return json.ok && Array.isArray(json.data) ? json.data : [];
@@ -174,11 +164,15 @@ export async function updateTutionApprovalStatus(
   approvalStatus: DbTuitionStatus
 ): Promise<{ ok: boolean; data?: DbTuition; message?: string }> {
   try {
+    const { token } = await getAuthTokenAndUser();
     const response = await fetch(
       `${API_BASE}/tutions/${encodeURIComponent(id)}/status`,
       {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders(token),
+        },
         body: JSON.stringify({ approvalStatus }),
         cache: "no-store",
       }
@@ -211,28 +205,24 @@ export type BookmarkResult = { ok: boolean; message?: string };
 async function getBookmarkUser(): Promise<{
   email: string;
   isStudent: boolean;
+  token?: string;
 } | null> {
-  try {
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session?.user?.email) return null;
-    const userObj = session.user as { role?: string; accountType?: string };
-    const role =
-      userObj.accountType === "admin" ? "admin" : userObj.role || "student";
-    return { email: session.user.email, isStudent: role === "student" };
-  } catch {
-    return null;
-  }
+  const { token, user } = await getAuthTokenAndUser();
+  if (!user?.email) return null;
+  const role =
+    user.accountType === "admin" ? "admin" : user.role || "student";
+  return { email: user.email, isStudent: role === "student", token };
 }
 
 /** Fetches the signed-in student's bookmarked tuition ids. */
 export async function fetchBookmarkedIds(): Promise<string[]> {
   const user = await getBookmarkUser();
-  if (!user?.isStudent) return [];
+  if (!user?.isStudent || !user.token) return [];
 
   try {
     const response = await fetch(
       `${API_BASE}/bookmarks?studentEmail=${encodeURIComponent(user.email)}`,
-      { cache: "no-store" }
+      { headers: authHeaders(user.token), cache: "no-store" }
     );
     const json = (await response.json()) as {
       ok?: boolean;
@@ -251,7 +241,7 @@ export async function fetchBookmarkedIds(): Promise<string[]> {
  */
 export async function addBookmark(tuitionId: string): Promise<BookmarkResult> {
   const user = await getBookmarkUser();
-  if (!user) {
+  if (!user || !user.token) {
     return { ok: false, message: "Please sign in as a Student to bookmark tuitions." };
   }
   if (!user.isStudent) {
@@ -261,7 +251,10 @@ export async function addBookmark(tuitionId: string): Promise<BookmarkResult> {
   try {
     const response = await fetch(`${API_BASE}/bookmarks`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(user.token),
+      },
       body: JSON.stringify({ studentEmail: user.email, tuitionId }),
       cache: "no-store",
     });
@@ -283,14 +276,14 @@ export async function removeBookmark(
   tuitionId: string
 ): Promise<BookmarkResult> {
   const user = await getBookmarkUser();
-  if (!user) {
+  if (!user || !user.token) {
     return { ok: false, message: "Please sign in to manage your bookmarks." };
   }
 
   try {
     const response = await fetch(
       `${API_BASE}/bookmarks/${encodeURIComponent(tuitionId)}?studentEmail=${encodeURIComponent(user.email)}`,
-      { method: "DELETE", cache: "no-store" }
+      { method: "DELETE", headers: authHeaders(user.token), cache: "no-store" }
     );
     const json = (await response.json()) as { ok?: boolean; message?: string };
     if (!response.ok || !json.ok) {

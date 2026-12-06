@@ -72,6 +72,14 @@ export default function PricingSection() {
   const [subscribing, setSubscribing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const sessionRole = (session?.user as { role?: string } | undefined)?.role;
+  const proPriceDisplay =
+    sessionRole === "tutor"
+      ? "15"
+      : sessionRole === "student"
+        ? "10"
+        : "10 / $15";
+
   /** Pro plan → Stripe Checkout (sign-in first when logged out). */
   async function handleSubscribe() {
     if (subscribing) return;
@@ -183,11 +191,11 @@ export default function PricingSection() {
                           : "text-slate-700"
                       }`}
                     >
-                      BDT
+                      {plan.recommended ? "$" : "USD"}
                     </span>
 
                     <span className="text-3xl font-extrabold tracking-tight">
-                      {plan.price}
+                      {plan.recommended ? proPriceDisplay : plan.price}
                     </span>
 
                     <span
@@ -197,7 +205,9 @@ export default function PricingSection() {
                           : "text-slate-500"
                       }`}
                     >
-                      /month
+                      {plan.recommended && !sessionRole
+                        ? "/month (Student / Tutor)"
+                        : "/month"}
                     </span>
                   </div>
 

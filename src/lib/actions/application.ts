@@ -1,9 +1,8 @@
 "use server";
 
-import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 
-import { auth } from "@/lib/auth";
+import { authHeaders, getAuthTokenAndUser } from "@/lib/actions/auth-header";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL
 
@@ -46,26 +45,9 @@ export type SubmitApplicationInput = {
 export async function submitTuitionApplication(
   input: SubmitApplicationInput
 ): Promise<{ ok: boolean; data?: DbApplication; message?: string }> {
-  let sessionUser:
-    | {
-        name?: string;
-        email?: string;
-        role?: string;
-        accountType?: string;
-        school?: string;
-      }
-    | undefined;
+  const { token, user: sessionUser } = await getAuthTokenAndUser();
 
-  try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    sessionUser = session?.user as typeof sessionUser;
-  } catch {
-    sessionUser = undefined;
-  }
-
-  if (!sessionUser?.email) {
+  if (!sessionUser?.email || !token) {
     return { ok: false, message: "Please sign in as a Student to apply." };
   }
 
@@ -84,7 +66,10 @@ export async function submitTuitionApplication(
   try {
     const response = await fetch(`${API_BASE}/applications`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        ...authHeaders(token),
+      },
       body: JSON.stringify({
         ...input,
         studentName: sessionUser.name || "Student",
@@ -128,15 +113,13 @@ export async function submitTuitionApplication(
 /** Fetches all applications for the logged-in tutor's tuitions. */
 export async function fetchTutorApplications(): Promise<DbApplication[]> {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    const email = session?.user?.email;
-    if (!email) return [];
+    const { token, user } = await getAuthTokenAndUser();
+    const email = user?.email;
+    if (!email || !token) return [];
 
     const response = await fetch(
       `${API_BASE}/applications?tutorEmail=${encodeURIComponent(email)}`,
-      { cache: "no-store" }
+      { headers: authHeaders(token), cache: "no-store" }
     );
     if (!response.ok) return [];
     const json = (await response.json()) as {
@@ -152,15 +135,13 @@ export async function fetchTutorApplications(): Promise<DbApplication[]> {
 /** Fetches all applications submitted by the logged-in student. */
 export async function fetchStudentApplications(): Promise<DbApplication[]> {
   try {
-    const session = await auth.api.getSession({
-      headers: await headers(),
-    });
-    const email = session?.user?.email;
-    if (!email) return [];
+    const { token, user } = await getAuthTokenAndUser();
+    const email = user?.email;
+    if (!email || !token) return [];
 
     const response = await fetch(
       `${API_BASE}/applications?studentEmail=${encodeURIComponent(email)}`,
-      { cache: "no-store" }
+      { headers: authHeaders(token), cache: "no-store" }
     );
     if (!response.ok) return [];
     const json = (await response.json()) as {
@@ -179,11 +160,15 @@ export async function updateApplicationStatus(
   status: DbApplicationStatus
 ): Promise<{ ok: boolean; data?: DbApplication; message?: string }> {
   try {
+    const { token } = await getAuthTokenAndUser();
     const response = await fetch(
       `${API_BASE}/applications/${encodeURIComponent(id)}/status`,
       {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...authHeaders(token),
+        },
         body: JSON.stringify({ status }),
         cache: "no-store",
       }
@@ -221,10 +206,12 @@ export async function cancelStudentApplication(
   id: string
 ): Promise<{ ok: boolean; message?: string }> {
   try {
+    const { token } = await getAuthTokenAndUser();
     const response = await fetch(
       `${API_BASE}/applications/${encodeURIComponent(id)}`,
       {
         method: "DELETE",
+        headers: authHeaders(token),
         cache: "no-store",
       }
     );
