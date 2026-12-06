@@ -204,3 +204,103 @@ export async function updateTutionApprovalStatus(
     return { ok: false, message: "Could not reach backend server." };
   }
 }
+
+export type BookmarkResult = { ok: boolean; message?: string };
+
+/** Reads the signed-in user for the bookmark actions below. */
+async function getBookmarkUser(): Promise<{
+  email: string;
+  isStudent: boolean;
+} | null> {
+  try {
+    const session = await auth.api.getSession({ headers: await headers() });
+    if (!session?.user?.email) return null;
+    const userObj = session.user as { role?: string; accountType?: string };
+    const role =
+      userObj.accountType === "admin" ? "admin" : userObj.role || "student";
+    return { email: session.user.email, isStudent: role === "student" };
+  } catch {
+    return null;
+  }
+}
+
+/** Fetches the signed-in student's bookmarked tuition ids. */
+export async function fetchBookmarkedIds(): Promise<string[]> {
+  const user = await getBookmarkUser();
+  if (!user?.isStudent) return [];
+
+  try {
+    const response = await fetch(
+      `${API_BASE}/bookmarks?studentEmail=${encodeURIComponent(user.email)}`,
+      { cache: "no-store" }
+    );
+    const json = (await response.json()) as {
+      ok?: boolean;
+      data?: { tuitionId: string }[];
+    };
+    if (!response.ok || !json.ok || !Array.isArray(json.data)) return [];
+    return json.data.map((doc) => doc.tuitionId);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Saves a bookmark for the signed-in student.
+ * The backend enforces the free-plan limit of 5 bookmarks.
+ */
+export async function addBookmark(tuitionId: string): Promise<BookmarkResult> {
+  const user = await getBookmarkUser();
+  if (!user) {
+    return { ok: false, message: "Please sign in as a Student to bookmark tuitions." };
+  }
+  if (!user.isStudent) {
+    return { ok: false, message: "Only students can bookmark tuitions." };
+  }
+
+  try {
+    const response = await fetch(`${API_BASE}/bookmarks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ studentEmail: user.email, tuitionId }),
+      cache: "no-store",
+    });
+    const json = (await response.json()) as { ok?: boolean; message?: string };
+    if (!response.ok || !json.ok) {
+      return { ok: false, message: json.message ?? "Could not save bookmark." };
+    }
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      message: "Could not reach backend server. Make sure mentorlagbe-server is running.",
+    };
+  }
+}
+
+/** Removes a bookmark for the signed-in student. */
+export async function removeBookmark(
+  tuitionId: string
+): Promise<BookmarkResult> {
+  const user = await getBookmarkUser();
+  if (!user) {
+    return { ok: false, message: "Please sign in to manage your bookmarks." };
+  }
+
+  try {
+    const response = await fetch(
+      `${API_BASE}/bookmarks/${encodeURIComponent(tuitionId)}?studentEmail=${encodeURIComponent(user.email)}`,
+      { method: "DELETE", cache: "no-store" }
+    );
+    const json = (await response.json()) as { ok?: boolean; message?: string };
+    if (!response.ok || !json.ok) {
+      return { ok: false, message: json.message ?? "Could not remove bookmark." };
+    }
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      message: "Could not reach backend server. Make sure mentorlagbe-server is running.",
+    };
+  }
+}

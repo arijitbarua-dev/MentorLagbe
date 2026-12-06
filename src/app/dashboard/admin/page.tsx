@@ -20,7 +20,6 @@ import {
 
 import { DashboardStatCard } from "@/app/components/DashboardStatCard";
 import { useAdminStore } from "@/app/components/AdminStore";
-import { stripeSubscriptions } from "@/app/components/adminData";
 import type { TuitionApprovalStatus } from "@/app/components/adminData";
 import { cn } from "@/lib/utils";
 
@@ -92,7 +91,7 @@ function RevenueSparkline() {
 }
 
 export default function AdminDashboardPage() {
-  const { stats, tuitions, setTuitionStatus } = useAdminStore();
+  const { stats, tuitions, setTuitionStatus, subscriptions } = useAdminStore();
   const [queueTab, setQueueTab] = useState<TuitionApprovalStatus>("pending");
 
   const queuePosts = tuitions.filter(
@@ -161,7 +160,7 @@ export default function AdminDashboardPage() {
         <DashboardStatCard
           dark
           label="Total Stripe Revenue"
-          value={`$${stats.stripeRevenue.toLocaleString("en-US")}`}
+          value={`BDT ${stats.stripeRevenue.toLocaleString("en-US")}`}
           badge={
             <span className="inline-flex items-center gap-1 rounded-full bg-[#6ee7b7]/20 px-2 py-0.5 text-[10px] font-bold text-[#6ee7b7]">
               <TrendingUp className="size-3" />
@@ -171,7 +170,7 @@ export default function AdminDashboardPage() {
           sub={
             <span className="flex flex-wrap items-center gap-2">
               <RevenueSparkline />
-              <span>ARR • {stats.activeSubscriptions.toLocaleString("en-US")} active subscriptions</span>
+              <span>Collected • {stats.activeSubscriptions.toLocaleString("en-US")} active subscriptions</span>
             </span>
           }
           icon={<CreditCard className="size-5 text-[#6ee7b7]" />}
@@ -362,7 +361,7 @@ export default function AdminDashboardPage() {
           </div>
 
           <ul className="divide-y divide-slate-100">
-            {stripeSubscriptions.map((subscription) => {
+            {subscriptions.map((subscription) => {
               const pill = subscriptionPill[subscription.status];
 
               return (
@@ -391,21 +390,27 @@ export default function AdminDashboardPage() {
                     <span className="font-semibold text-[#26334a]">
                       {subscription.planName} •{" "}
                       <span className="text-[#0f7a5f]">
-                        ${subscription.amount}
+                        BDT {subscription.amount}
                         /{subscription.interval}
                       </span>
                     </span>
 
                     <span className="text-slate-500">
                       {subscription.status === "canceled"
-                        ? subscription.renewsAt
-                        : `Renews ${subscription.renewsAt}`}
+                        ? `Ended ${subscription.activatedOn}`
+                        : `Activated ${subscription.activatedOn}`}
                     </span>
                   </div>
                 </li>
               );
             })}
           </ul>
+
+          {subscriptions.length === 0 && (
+            <p className="px-4 py-6 text-center text-xs text-slate-500 sm:px-5">
+              No active Pro subscriptions yet.
+            </p>
+          )}
 
           <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 sm:px-5">
             <p className="text-xs text-slate-500">

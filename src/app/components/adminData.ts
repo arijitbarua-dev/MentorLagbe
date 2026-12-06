@@ -1,6 +1,6 @@
 export type UserRole = "student" | "tutor" | "admin";
 export type TuitionApprovalStatus = "pending" | "approved" | "rejected";
-export type TransactionStatus = "succeeded" | "refunded" | "failed";
+export type TransactionStatus = "pending" | "succeeded" | "refunded" | "failed";
 
 /** Platform-wide statistics shown on the admin Overview (live via AdminStore). */
 export type PlatformStats = {
@@ -13,7 +13,7 @@ export type PlatformStats = {
   approvedTuitions: number;
   rejectedTuitions: number;
   totalTuitions: number;
-  /** Stripe annual recurring revenue (ARR) in USD. */
+  /** Stripe revenue collected so far, in BDT. */
   stripeRevenue: number;
   activeSubscriptions: number;
 };
@@ -83,7 +83,8 @@ export type StripeSubscription = {
   amount: number;
   interval: "month" | "year";
   status: "active" | "past_due" | "canceled";
-  renewsAt: string;
+  /** Date the Pro plan was purchased (from the backend payments collection). */
+  activatedOn: string;
 };
 
 export const adminUsers: AdminUser[] = [];

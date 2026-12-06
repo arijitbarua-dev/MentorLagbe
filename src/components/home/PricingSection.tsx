@@ -1,8 +1,15 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, LockKeyhole } from "lucide-react";
+import { CheckCircle2, Loader2, LockKeyhole } from "lucide-react";
+
+import { authClient } from "@/lib/auth-client";
+import { startProPlanCheckout } from "@/lib/actions/payment";
 
 const plans = [
   {
@@ -17,13 +24,14 @@ const plans = [
         items: [
           "Browse and filter approved tuitions",
           "Apply to up to 3 tuitions a month",
+          "Bookmark up to 5 tuitions",
           "Track application status in real-time",
         ],
       },
       {
         title: "TUTORS",
         items: [
-          "1 active tuition listing",
+          "Up to 2 tuition listings",
           "Basic applicant management",
         ],
       },
@@ -41,6 +49,7 @@ const plans = [
         title: "STUDENTS",
         items: [
           "Unlimited tuition applications",
+          "Unlimited tuition bookmarks",
           "Priority badge on applications",
           "Instant status alerts & SMS tracking",
         ],
@@ -58,6 +67,42 @@ const plans = [
 ];
 
 export default function PricingSection() {
+  const router = useRouter();
+  const { data: session, isPending } = authClient.useSession();
+  const [subscribing, setSubscribing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  /** Pro plan → Stripe Checkout (sign-in first when logged out). */
+  async function handleSubscribe() {
+    if (subscribing) return;
+    setError(null);
+
+    // While the session request is still in flight, let the server action
+    // decide (it re-checks the session) so a fast click doesn't bounce a
+    // signed-in user to the sign-in page.
+    if (!session?.user && !isPending) {
+      router.push("/sign-in");
+      return;
+    }
+
+    setSubscribing(true);
+    try {
+      const result = await startProPlanCheckout();
+      if (result.ok && result.url) {
+        window.location.href = result.url;
+        return; // Keep the button busy while Stripe loads.
+      }
+      if (result.signIn) {
+        router.push("/sign-in");
+        return;
+      }
+      setError(result.message ?? "Could not start checkout.");
+    } catch {
+      setError("Something went wrong. Please try again.");
+    }
+    setSubscribing(false);
+  }
+
   return (
     <section className="w-full bg-[#f8f9ff] px-4 py-12 sm:px-6 sm:py-16">
       <div className="mx-auto max-w-[900px]">
@@ -212,6 +257,12 @@ export default function PricingSection() {
 
                   {/* Action Button */}
                   <Button
+                    onClick={
+                      plan.recommended
+                        ? handleSubscribe
+                        : () => router.push("/sign-in")
+                    }
+                    disabled={subscribing && plan.recommended}
                     className={`mt-7 h-11 w-full rounded-lg text-[13px] font-bold shadow-none ${
                       plan.recommended
                         ? "bg-[#e78308] text-white hover:bg-[#cf7000]"
@@ -219,14 +270,27 @@ export default function PricingSection() {
                     }`}
                   >
                     {plan.recommended ? (
-                      <>
-                        <LockKeyhole size={14} className="mr-1" />
-                        Subscribe with Stripe
-                      </>
+                      subscribing ? (
+                        <>
+                          <Loader2 size={14} className="mr-1 animate-spin" />
+                          Redirecting to Stripe...
+                        </>
+                      ) : (
+                        <>
+                          <LockKeyhole size={14} className="mr-1" />
+                          Subscribe with Stripe
+                        </>
+                      )
                     ) : (
                       "Get Started Free"
                     )}
                   </Button>
+
+                  {plan.recommended && error && (
+                    <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-600">
+                      {error}
+                    </p>
+                  )}
 
                 </CardContent>
               </Card>

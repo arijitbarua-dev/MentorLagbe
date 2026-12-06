@@ -2,12 +2,18 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 
 import { DashboardSideBar } from "@/app/components/DashboardSideBar";
 import { DashboardTopBar } from "@/app/components/DashboardTopBar";
+import { requireDashboardRole } from "@/lib/dashboard-guard";
 
-export default function StudentDashboardLayout({
+// Auth guard reads the session per request — this segment must block.
+export const instant = false;
+
+export default async function StudentDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await requireDashboardRole("student");
+
   return (
     <SidebarProvider>
       <DashboardSideBar />

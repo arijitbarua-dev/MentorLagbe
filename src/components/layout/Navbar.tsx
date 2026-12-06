@@ -4,8 +4,8 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { LogOut, Menu } from "lucide-react";
 
 import {
   Sheet,
@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/sheet";
 
 import { Button } from "@/components/ui/button";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { authClient } from "@/lib/auth-client";
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -25,6 +27,59 @@ const navLinks = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+
+  const sessionUser = session?.user as
+    | { name?: string; image?: string; role?: string; accountType?: string }
+    | undefined;
+  const isLoggedIn = Boolean(sessionUser);
+  const rawRole =
+    sessionUser?.accountType === "admin"
+      ? "admin"
+      : sessionUser?.role || "student";
+  const role = rawRole === "admin" || rawRole === "tutor" ? rawRole : "student";
+  const roleLabel =
+    role === "admin" ? "Admin" : role === "tutor" ? "Tutor" : "Student";
+  const displayName = sessionUser?.name || "Account";
+  const initials =
+    displayName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "U";
+  const roleBadgeClass =
+    role === "admin"
+      ? "bg-[#efe7ff] text-[#7c3aed]"
+      : role === "tutor"
+        ? "bg-[#d9f6eb] text-[#075b43]"
+        : "bg-[#e7f0ff] text-[#2563eb]";
+
+  async function handleSignOut() {
+    setOpen(false);
+    await authClient.signOut();
+    router.push("/sign-in");
+  }
+
+  const avatar = (
+    <Avatar size="sm" className="shrink-0">
+      {sessionUser?.image && (
+        <AvatarImage src={sessionUser.image} alt={displayName} />
+      )}
+      <AvatarFallback className="bg-[#dff8eb] text-[11px] font-bold text-[#0f3d2e]">
+        {initials}
+      </AvatarFallback>
+    </Avatar>
+  );
+
+  const roleBadge = (
+    <span
+      className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide ${roleBadgeClass}`}
+    >
+      {roleLabel}
+    </span>
+  );
 
   const isActive = (href: string) =>
     href === "/"
@@ -72,21 +127,35 @@ export default function Navbar() {
         </div>
 
         {/* Desktop Actions */}
-        <div className="hidden items-center gap-5 md:flex">
+        {isLoggedIn ? (
           <Link
-            href="/sign-in"
-            className="text-[13px] font-medium text-gray-800 transition-colors hover:text-[#004432]"
+            href="/dashboard"
+            className="hidden items-center gap-2.5 md:flex"
+            aria-label="Open dashboard"
           >
-            Sign In
+            {avatar}
+            <span className="max-w-[140px] truncate text-[13px] font-semibold text-gray-800">
+              {displayName}
+            </span>
+            {roleBadge}
           </Link>
+        ) : (
+          <div className="hidden items-center gap-5 md:flex">
+            <Link
+              href="/sign-in"
+              className="text-[13px] font-medium text-gray-800 transition-colors hover:text-[#004432]"
+            >
+              Sign In
+            </Link>
 
-          <Link
-            href="/sign-up"
-            className="flex h-[32px] items-center justify-center rounded-[10px] bg-[#003D2C] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#00513B]"
-          >
-            Sign Up
-          </Link>
-        </div>
+            <Link
+              href="/sign-up"
+              className="flex h-[32px] items-center justify-center rounded-[10px] bg-[#003D2C] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#00513B]"
+            >
+              Sign Up
+            </Link>
+          </div>
+        )}
 
         {/* Mobile Menu */}
         <div className="md:hidden">
@@ -126,23 +195,60 @@ export default function Navbar() {
                   </Link>
                 ))}
 
-                {/* Mobile Auth Buttons */}
+                {/* Mobile Auth Buttons / Profile */}
                 <div className="mt-3 flex flex-col gap-3 border-t pt-5">
-                  <Link
-                    href="/sign-in"
-                    onClick={() => setOpen(false)}
-                    className="flex h-9 w-full items-center justify-center rounded-md border border-input bg-background text-sm font-medium transition-colors hover:bg-accent"
-                  >
-                    Sign In
-                  </Link>
+                  {isLoggedIn ? (
+                    <>
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setOpen(false)}
+                        className="flex items-center gap-3"
+                      >
+                        {avatar}
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-[#003D2C]">
+                            {displayName}
+                          </span>
+                          <span className="mt-1 inline-block">{roleBadge}</span>
+                        </span>
+                      </Link>
 
-                  <Link
-                    href="/sign-up"
-                    onClick={() => setOpen(false)}
-                    className="flex h-9 w-full items-center justify-center rounded-md bg-[#003D2C] text-sm font-medium text-white transition-colors hover:bg-[#00513B]"
-                  >
-                    Sign Up
-                  </Link>
+                      <Link
+                        href="/dashboard"
+                        onClick={() => setOpen(false)}
+                        className="flex h-9 w-full items-center justify-center rounded-md bg-[#003D2C] text-sm font-medium text-white transition-colors hover:bg-[#00513B]"
+                      >
+                        Go to Dashboard
+                      </Link>
+
+                      <button
+                        type="button"
+                        onClick={handleSignOut}
+                        className="flex h-9 w-full items-center justify-center gap-2 rounded-md border border-input bg-background text-sm font-medium transition-colors hover:bg-accent"
+                      >
+                        <LogOut className="size-4" />
+                        Sign Out
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <Link
+                        href="/sign-in"
+                        onClick={() => setOpen(false)}
+                        className="flex h-9 w-full items-center justify-center rounded-md border border-input bg-background text-sm font-medium transition-colors hover:bg-accent"
+                      >
+                        Sign In
+                      </Link>
+
+                      <Link
+                        href="/sign-up"
+                        onClick={() => setOpen(false)}
+                        className="flex h-9 w-full items-center justify-center rounded-md bg-[#003D2C] text-sm font-medium text-white transition-colors hover:bg-[#00513B]"
+                      >
+                        Sign Up
+                      </Link>
+                    </>
+                  )}
                 </div>
               </div>
             </SheetContent>

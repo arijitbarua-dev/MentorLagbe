@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { ArrowRight, Ban, CheckCircle2, XCircle } from "lucide-react";
 
-export default function CancelPage() {
+// Reads `searchParams` per request to adapt the copy — this route must block.
+export const instant = false;
+
+export default async function CancelPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ kind?: string }>;
+}) {
+  const isPlan = (await searchParams).kind === "plan";
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#f6f8fc] px-4 py-12">
       <div className="w-full max-w-[460px] rounded-2xl border border-[#e5e9f2] bg-white p-6 shadow-[0_8px_30px_rgba(16,24,40,0.06)] sm:p-8">
@@ -15,8 +24,9 @@ export default function CancelPage() {
           Payment Cancelled
         </h1>
         <p className="mt-1.5 text-center text-xs leading-relaxed text-[#667085] sm:text-sm">
-          Your Stripe checkout was cancelled and no payment was made. Your
-          tuition application has not been submitted.
+          {isPlan
+            ? "Your Stripe checkout was cancelled and no payment was made. Your Pro plan has not been activated."
+            : "Your Stripe checkout was cancelled and no payment was made. Your tuition application has not been submitted."}
         </p>
 
         {/* Session Summary */}
@@ -30,10 +40,12 @@ export default function CancelPage() {
           </div>
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-[#667085]">Application Status</span>
+            <span className="text-[#667085]">
+              {isPlan ? "Plan Status" : "Application Status"}
+            </span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#ffedd5] px-2.5 py-0.5 text-[11px] font-semibold text-[#9a3412]">
               <Ban className="size-3" />
-              Not submitted
+              {isPlan ? "Not activated" : "Not submitted"}
             </span>
           </div>
         </section>
@@ -41,10 +53,10 @@ export default function CancelPage() {
         {/* Actions */}
         <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Link
-            href="/tutions"
+            href={isPlan ? "/pricing" : "/tutions"}
             className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl bg-[#194432] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#123325]"
           >
-            Browse Tuitions
+            {isPlan ? "View Pricing" : "Browse Tuitions"}
             <ArrowRight className="size-3.5" />
           </Link>
 

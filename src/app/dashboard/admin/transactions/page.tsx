@@ -13,27 +13,21 @@ import {
 } from "lucide-react";
 
 import { DashboardStatCard } from "@/app/components/DashboardStatCard";
-import type {
-  StripeTransaction,
-  TransactionStatus,
-  UserRole,
-} from "@/app/components/adminData";
-import { stripeTransactions } from "@/app/components/adminData";
+import { useAdminStore } from "@/app/components/AdminStore";
+import type { TransactionStatus, UserRole } from "@/app/components/adminData";
 import { cn } from "@/lib/utils";
 
 const PER_PAGE = 10;
 
 type StatusTab = "all" | TransactionStatus;
 type DateFilter = "any" | "7" | "30";
-type PlanFilter = "all" | "Pro Monthly" | "Pro Annual";
-
-/** Fixed reference date so the relative date filter is deterministic. */
-const TODAY = new Date("2026-12-03T00:00:00Z").getTime();
+type PlanFilter = "all" | "Pro Monthly" | "Tuition Fee";
 
 const statusPill: Record<
   TransactionStatus,
   { label: string; className: string }
 > = {
+  pending: { label: "Pending", className: "bg-[#e7f0ff] text-[#1d4ed8]" },
   succeeded: { label: "Succeeded", className: "bg-[#d9f6eb] text-[#075b43]" },
   refunded: { label: "Refunded", className: "bg-[#fff1dd] text-[#b45309]" },
   failed: { label: "Failed", className: "bg-[#ffe4e6] text-[#be123c]" },
@@ -46,12 +40,14 @@ const rolePill: Record<UserRole, { label: string; className: string }> = {
 };
 
 const amountColor: Record<TransactionStatus, string> = {
+  pending: "text-[#1d4ed8]",
   succeeded: "text-[#0f7a5f]",
   refunded: "text-[#b45309]",
   failed: "text-[#be123c]",
 };
 
 export default function AdminTransactionsPage() {
+  const { payments, paymentsLoaded } = useAdminStore();
   const [query, setQuery] = useState("");
   const [statusTab, setStatusTab] = useState<StatusTab>("all");
   const [planFilter, setPlanFilter] = useState<PlanFilter>("all");
@@ -60,17 +56,18 @@ export default function AdminTransactionsPage() {
 
   const counts = useMemo(
     () => ({
-      all: stripeTransactions.length,
-      succeeded: stripeTransactions.filter((t) => t.status === "succeeded").length,
-      refunded: stripeTransactions.filter((t) => t.status === "refunded").length,
-      failed: stripeTransactions.filter((t) => t.status === "failed").length,
+      all: payments.length,
+      pending: payments.filter((t) => t.status === "pending").length,
+      succeeded: payments.filter((t) => t.status === "succeeded").length,
+      refunded: payments.filter((t) => t.status === "refunded").length,
+      failed: payments.filter((t) => t.status === "failed").length,
     }),
-    []
+    [payments]
   );
 
   const stats = useMemo(() => {
     const sum = (status: TransactionStatus) =>
-      stripeTransactions
+      payments
         .filter((t) => t.status === status)
         .reduce((total, t) => total + t.amount, 0);
 
@@ -78,17 +75,18 @@ export default function AdminTransactionsPage() {
       gross: sum("succeeded"),
       refunded: sum("refunded"),
       failed: sum("failed"),
-      count: stripeTransactions.length,
+      count: payments.length,
       succeeded: counts.succeeded,
+      pending: counts.pending,
       refundedCount: counts.refunded,
       failedCount: counts.failed,
     };
-  }, [counts]);
+  }, [payments, counts]);
 
   const filtered = useMemo(() => {
     const needle = query.trim().toLowerCase();
 
-    return stripeTransactions.filter((transaction) => {
+    return payments.filter((transaction) => {
       if (statusTab !== "all" && transaction.status !== statusTab) return false;
       if (planFilter !== "all" && transaction.planName !== planFilter) {
         return false;
@@ -97,7 +95,7 @@ export default function AdminTransactionsPage() {
       if (dateFilter !== "any") {
         const days = Number(dateFilter);
         const txTime = new Date(`${transaction.dateISO}T00:00:00Z`).getTime();
-        if (TODAY - txTime > days * 24 * 60 * 60 * 1000) return false;
+        if (Date.now() - txTime > days * 24 * 60 * 60 * 1000) return false;
       }
 
       if (
@@ -112,7 +110,7 @@ export default function AdminTransactionsPage() {
 
       return true;
     });
-  }, [statusTab, planFilter, dateFilter, query]);
+  }, [payments, statusTab, planFilter, dateFilter, query]);
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const currentPage = Math.min(page, pageCount);
@@ -120,8 +118,25 @@ export default function AdminTransactionsPage() {
   const end = Math.min(currentPage * PER_PAGE, filtered.length);
   const visible = filtered.slice((currentPage - 1) * PER_PAGE, end);
 
+  /** Date range covered by the loaded payments, for the summary card. */
+  const dateRange = useMemo(() => {
+    if (payments.length === 0) return "No records yet";
+    const times = payments
+      .map((p) => Date.parse(p.dateISO))
+      .filter((t) => Number.isFinite(t));
+    if (times.length === 0) return "No records yet";
+    const format = (t: number) =>
+      new Date(t).toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      });
+    return `${format(Math.min(...times))} – ${format(Math.max(...times))}`;
+  }, [payments]);
+
   const tabs: { key: StatusTab; label: string; count: number }[] = [
     { key: "all", label: "All", count: counts.all },
+    { key: "pending", label: "Pending", count: counts.pending },
     { key: "succeeded", label: "Succeeded", count: counts.succeeded },
     { key: "refunded", label: "Refunded", count: counts.refunded },
     { key: "failed", label: "Failed", count: counts.failed },
@@ -146,7 +161,7 @@ export default function AdminTransactionsPage() {
       <section className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <DashboardStatCard
           label="Gross Revenue"
-          value={`$${stats.gross.toFixed(2)}`}
+          value={`BDT ${stats.gross.toFixed(2)}`}
           sub={
             <span>
               <span className="font-medium text-[#0f7a5f]">
@@ -161,7 +176,7 @@ export default function AdminTransactionsPage() {
 
         <DashboardStatCard
           label="Refunded"
-          value={`$${stats.refunded.toFixed(2)}`}
+          value={`BDT ${stats.refunded.toFixed(2)}`}
           sub={`${stats.refundedCount} refunded charge${
             stats.refundedCount === 1 ? "" : "s"
           }`}
@@ -171,7 +186,7 @@ export default function AdminTransactionsPage() {
 
         <DashboardStatCard
           label="Failed Charges"
-          value={`$${stats.failed.toFixed(2)}`}
+          value={`BDT ${stats.failed.toFixed(2)}`}
           sub={`${stats.failedCount} failed attempt${
             stats.failedCount === 1 ? "" : "s"
           }`}
@@ -184,9 +199,7 @@ export default function AdminTransactionsPage() {
           value={stats.count}
           sub={
             <span>
-              <span className="font-medium text-[#0f7a5f]">
-                Nov 12 – Dec 02, 2026
-              </span>
+              <span className="font-medium text-[#0f7a5f]">{dateRange}</span>
             </span>
           }
           icon={<TrendingUp className="size-5 text-[#2563eb]" />}
@@ -252,7 +265,7 @@ export default function AdminTransactionsPage() {
             >
               <option value="all">All plans</option>
               <option value="Pro Monthly">Pro Monthly</option>
-              <option value="Pro Annual">Pro Annual</option>
+              <option value="Tuition Fee">Tuition Fee</option>
             </select>
           </label>
 
@@ -357,7 +370,7 @@ export default function AdminTransactionsPage() {
                         amountColor[transaction.status]
                       )}
                     >
-                      ${transaction.amount.toFixed(2)}
+                      {`BDT ${transaction.amount.toFixed(2)}`}
                     </td>
 
                     {/* Transaction ID */}
@@ -393,11 +406,13 @@ export default function AdminTransactionsPage() {
         {filtered.length === 0 && (
           <div className="px-6 py-12 text-center">
             <p className="text-sm font-medium text-slate-600">
-              No transactions found.
+              {paymentsLoaded ? "No transactions found." : "Loading transactions..."}
             </p>
-            <p className="mt-1 text-xs text-slate-500">
-              Try a different search term or clear the active filters.
-            </p>
+            {paymentsLoaded && (
+              <p className="mt-1 text-xs text-slate-500">
+                Try a different search term or clear the active filters.
+              </p>
+            )}
           </div>
         )}
 

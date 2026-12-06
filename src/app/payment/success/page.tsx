@@ -122,6 +122,7 @@ function SuccessContent() {
   }
 
   const transactionId = summary.transactionId ?? "";
+  const isPlan = summary.kind === "plan";
   const cardLabel = summary.cardLast4
     ? `Stripe •••• ${summary.cardLast4}`
     : "Stripe";
@@ -149,9 +150,11 @@ function SuccessContent() {
           Payment Successful!
         </motion.h1>
         <p className="mt-1.5 text-center text-xs leading-relaxed text-[#667085] sm:text-sm">
-          {summary.tuitionTitle
-            ? `Your payment for "${summary.tuitionTitle}" was successful and your application has been sent to the tutor.`
-            : "Your payment was successful and your application has been sent to the tutor."}
+          {isPlan
+            ? "Your Pro plan is now active — unlimited tuition posts and bookmarks are unlocked."
+            : summary.tuitionTitle
+              ? `Your payment for "${summary.tuitionTitle}" was successful and your application has been sent to the tutor.`
+              : "Your payment was successful and your application has been sent to the tutor."}
         </p>
 
         {/* Transaction Summary */}
@@ -168,9 +171,13 @@ function SuccessContent() {
 
           <dl className="mt-3 space-y-2.5 text-xs">
             <div className="flex items-center justify-between gap-3">
-              <dt className="text-[#667085]">Tuition</dt>
+              <dt className="text-[#667085]">
+                {isPlan ? "Plan" : "Tuition"}
+              </dt>
               <dd className="truncate font-semibold text-[#101828]">
-                {summary.tuitionTitle || "Tuition Application"}
+                {isPlan
+                  ? summary.planName || "Pro Monthly"
+                  : summary.tuitionTitle || "Tuition Application"}
               </dd>
             </div>
 
@@ -226,12 +233,16 @@ function SuccessContent() {
           <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div className="flex items-center gap-2 rounded-xl border border-[#e5e9f2] bg-[#f8f9fc] p-2.5 text-[11px] font-medium text-[#344054]">
               <FileText className="size-4 shrink-0 text-[#194432]" />
-              <span>Application submitted</span>
+              <span>
+                {isPlan ? "Pro plan activated" : "Application submitted"}
+              </span>
             </div>
 
             <div className="flex items-center gap-2 rounded-xl border border-[#e5e9f2] bg-[#f8f9fc] p-2.5 text-[11px] font-medium text-[#344054]">
               <BadgeCheck className="size-4 shrink-0 text-[#194432]" />
-              <span>Shared with the tutor</span>
+              <span>
+                {isPlan ? "Limits lifted instantly" : "Shared with the tutor"}
+              </span>
             </div>
 
             <div className="flex items-center gap-2 rounded-xl border border-[#e5e9f2] bg-[#f8f9fc] p-2.5 text-[11px] font-medium text-[#344054]">
@@ -252,10 +263,12 @@ function SuccessContent() {
           </Link>
 
           <Link
-            href="/dashboard/student/my-applications"
+            href={
+              isPlan ? "/tutions" : "/dashboard/student/my-applications"
+            }
             className="inline-flex h-10 items-center justify-center rounded-xl border border-[#d0d5dd] bg-white px-4 text-xs font-semibold text-[#101828] transition-colors hover:bg-[#f8fafc]"
           >
-            View My Applications
+            {isPlan ? "Browse Tuitions" : "View My Applications"}
           </Link>
 
           <button

@@ -23,6 +23,11 @@ import {
 import { authClient } from "@/lib/auth-client";
 import { fetchStudentApplications } from "@/lib/actions/application";
 import { startTuitionCheckout } from "@/lib/actions/payment";
+import {
+  addBookmark,
+  fetchBookmarkedIds,
+  removeBookmark,
+} from "@/lib/actions/tuition";
 import type { TuitionBatch } from "@/lib/tuitions-data";
 
 type TuitionDetailClientProps = {
@@ -46,12 +51,18 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
   const [redirecting, setRedirecting] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
   const [bookmarked, setBookmarked] = useState(false);
+  const [bookmarkBusy, setBookmarkBusy] = useState(false);
+  const [bookmarkError, setBookmarkError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     if (!isLoggedIn || userRole !== "student") return;
 
     void (async () => {
+      const bookmarkIds = await fetchBookmarkedIds();
+      if (!active) return;
+      setBookmarked(bookmarkIds.includes(tuition.id));
+
       const apps = await fetchStudentApplications();
       if (!active) return;
       if (apps.some((app) => app.tuitionId === tuition.id)) {
@@ -63,6 +74,38 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
       active = false;
     };
   }, [isLoggedIn, userRole, tuition.id]);
+
+  /** Persists the bookmark on the backend (free plan limit: 5). */
+  async function handleBookmarkClick() {
+    if (bookmarkBusy) return;
+    setBookmarkError(null);
+
+    if (!isLoggedIn) {
+      router.push("/sign-in");
+      return;
+    }
+    if (userRole !== "student") {
+      setBookmarkError("Only students can bookmark tuitions.");
+      return;
+    }
+
+    const next = !bookmarked;
+    setBookmarkBusy(true);
+    try {
+      const result = next
+        ? await addBookmark(tuition.id)
+        : await removeBookmark(tuition.id);
+      if (!result.ok) {
+        setBookmarkError(result.message ?? "Could not update bookmark.");
+        return;
+      }
+      setBookmarked(next);
+    } catch {
+      setBookmarkError("Something went wrong. Please try again.");
+    } finally {
+      setBookmarkBusy(false);
+    }
+  }
 
   async function handleApplyClick() {
     if (redirecting) return;
@@ -353,18 +396,29 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
 
               <button
                 type="button"
-                onClick={() => setBookmarked((prev) => !prev)}
+                onClick={handleBookmarkClick}
+                disabled={bookmarkBusy}
                 className={`inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors ${
                   bookmarked
                     ? "border-[#0f3d2e] bg-[#eef7f3] text-[#0f3d2e]"
                     : "border-[#d0d5dd] bg-white text-[#101828] hover:bg-[#f8fafc]"
-                }`}
+                } disabled:cursor-not-allowed disabled:opacity-70`}
               >
                 <Bookmark
                   className={`h-4 w-4 ${bookmarked ? "fill-[#0f3d2e]" : ""}`}
                 />
-                {bookmarked ? "Bookmarked" : "Bookmark Tuition"}
+                {bookmarkBusy
+                  ? "Saving..."
+                  : bookmarked
+                    ? "Bookmarked"
+                    : "Bookmark Tuition"}
               </button>
+
+              {bookmarkError && (
+                <p className="rounded-lg bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-600">
+                  {bookmarkError}
+                </p>
+              )}
             </div>
 
             {/* Trust Footer */}

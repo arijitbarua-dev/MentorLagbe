@@ -3,12 +3,18 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { DashboardSideBar } from "@/app/components/DashboardSideBar";
 import { DashboardTopBar } from "@/app/components/DashboardTopBar";
 import { AdminProvider } from "@/app/components/AdminStore";
+import { requireDashboardRole } from "@/lib/dashboard-guard";
 
-export default function AdminDashboardLayout({
+// Auth guard reads the session per request — this segment must block.
+export const instant = false;
+
+export default async function AdminDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  await requireDashboardRole("admin");
+
   return (
     <SidebarProvider>
       <DashboardSideBar />
