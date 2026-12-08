@@ -67,7 +67,8 @@ export default function SignInPage() {
         return;
       }
 
-      // Land on the dashboard that matches the user's role.
+      // Sync Better Auth client session store before navigating to the dashboard.
+      await authClient.getSession();
       router.replace(dashboardPathFor(result.role));
       router.refresh();
     } catch {

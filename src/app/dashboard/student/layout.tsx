@@ -12,14 +12,18 @@ export default async function StudentDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireDashboardRole("student");
+  const user = await requireDashboardRole("student");
 
   return (
     <SidebarProvider>
       <DashboardSideBar />
 
       <SidebarInset className="min-w-0">
-        <DashboardTopBar />
+        <DashboardTopBar
+          userName={user.name}
+          userRole="Student"
+          userImage={user.image}
+        />
 
         <div className="flex flex-1 flex-col bg-[#f4f6fa]">{children}</div>
       </SidebarInset>

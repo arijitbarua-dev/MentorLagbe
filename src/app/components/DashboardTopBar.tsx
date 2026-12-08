@@ -10,6 +10,7 @@ import { authClient } from "@/lib/auth-client";
 type DashboardTopBarProps = {
   userName?: string;
   userRole?: string;
+  userImage?: string;
   userInitials?: string;
   searchPlaceholder?: string;
 };
@@ -28,6 +29,7 @@ function getInitials(name: string) {
 export function DashboardTopBar({
   userName,
   userRole,
+  userImage,
   userInitials,
   searchPlaceholder = "Search tuitions, mentors, or subjects...",
 }: DashboardTopBarProps) {
@@ -36,12 +38,14 @@ export function DashboardTopBar({
     | { name?: string; image?: string; role?: string; accountType?: string }
     | undefined;
 
-  const displayName = userName ?? sessionUser?.name ?? "Account";
+  const displayName = sessionUser?.name ?? userName ?? "Account";
+  const displayImage = sessionUser?.image ?? userImage;
   const rawRole =
-    userRole ??
     (sessionUser?.accountType === "admin"
       ? "Admin"
-      : sessionUser?.role ?? "User");
+      : sessionUser?.role) ??
+    userRole ??
+    "User";
   const displayRole =
     rawRole.charAt(0).toUpperCase() + rawRole.slice(1).toLowerCase();
   const displayInitials = userInitials ?? getInitials(displayName);
@@ -70,10 +74,10 @@ export function DashboardTopBar({
           title="Edit profile"
         >
           <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0b3d2c] text-xs font-bold text-white">
-            {sessionUser?.image ? (
+            {displayImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={sessionUser.image}
+                src={displayImage}
                 alt={displayName}
                 className="size-full object-cover"
               />

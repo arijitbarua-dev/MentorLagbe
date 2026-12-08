@@ -13,14 +13,19 @@ export default async function AdminDashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireDashboardRole("admin");
+  const user = await requireDashboardRole("admin");
 
   return (
     <SidebarProvider>
       <DashboardSideBar />
 
       <SidebarInset className="min-w-0">
-        <DashboardTopBar searchPlaceholder="Search users, tuitions, or transactions..." />
+        <DashboardTopBar
+          userName={user.name}
+          userRole="Admin"
+          userImage={user.image}
+          searchPlaceholder="Search users, tuitions, or transactions..."
+        />
 
         <AdminProvider>
           <div className="flex flex-1 flex-col bg-[#f4f6fa]">{children}</div>

@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -28,7 +28,11 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const { data: session } = authClient.useSession();
+  const { data: session, refetch } = authClient.useSession();
+
+  useEffect(() => {
+    void refetch();
+  }, [pathname, refetch]);
 
   const sessionUser = session?.user as
     | { name?: string; image?: string; role?: string; accountType?: string }
