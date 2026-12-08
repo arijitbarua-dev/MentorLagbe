@@ -18,8 +18,10 @@ export type DbApplication = {
   monthlyFee: number;
   tutorName: string;
   tutorEmail: string;
+  tutorImage?: string;
   studentName: string;
   studentEmail: string;
+  studentImage?: string;
   studentPhone: string;
   studentCollege?: string;
   preferredSchedule: string;

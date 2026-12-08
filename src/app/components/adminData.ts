@@ -36,6 +36,7 @@ export type AdminUser = {
   id: string;
   name: string;
   email: string;
+  image?: string;
   role: UserRole;
   status: "active" | "suspended";
   plan: "Free" | "Pro";

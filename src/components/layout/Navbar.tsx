@@ -127,35 +127,37 @@ export default function Navbar() {
         </div>
 
         {/* Desktop Actions */}
-        {isLoggedIn ? (
-          <Link
-            href="/dashboard"
-            className="hidden items-center gap-2.5 md:flex"
-            aria-label="Open dashboard"
-          >
-            {avatar}
-            <span className="max-w-[140px] truncate text-[13px] font-semibold text-gray-800">
-              {displayName}
-            </span>
-            {roleBadge}
-          </Link>
-        ) : (
-          <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden shrink-0 items-center gap-3 md:flex">
+          {isLoggedIn ? (
             <Link
-              href="/sign-in"
-              className="text-[13px] font-medium text-gray-800 transition-colors hover:text-[#004432]"
+              href="/dashboard"
+              className="flex items-center gap-2.5"
+              aria-label="Open dashboard"
             >
-              Sign In
+              {avatar}
+              <span className="max-w-[140px] truncate text-[13px] font-semibold text-gray-800">
+                {displayName}
+              </span>
+              {roleBadge}
             </Link>
+          ) : (
+            <div className="flex items-center gap-5">
+              <Link
+                href="/sign-in"
+                className="text-[13px] font-medium text-gray-800 transition-colors hover:text-[#004432]"
+              >
+                Sign In
+              </Link>
 
-            <Link
-              href="/sign-up"
-              className="flex h-[32px] items-center justify-center rounded-[10px] bg-[#003D2C] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#00513B]"
-            >
-              Sign Up
-            </Link>
-          </div>
-        )}
+              <Link
+                href="/sign-up"
+                className="flex h-[32px] items-center justify-center rounded-[10px] bg-[#003D2C] px-5 text-[13px] font-semibold text-white transition-colors hover:bg-[#00513B]"
+              >
+                Sign Up
+              </Link>
+            </div>
+          )}
+        </div>
 
         {/* Mobile Menu */}
         <div className="md:hidden">

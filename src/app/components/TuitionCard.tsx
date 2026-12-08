@@ -80,8 +80,16 @@ export function TuitionCard({ tuition }: TuitionCardProps) {
       {/* Tutor Summary Box */}
       <div className="mt-3.5 flex items-center justify-between gap-2.5 rounded-xl bg-[#f4f6fa] p-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0f3d2e] text-xs font-bold text-white">
-            {tuition.tutor.initials}
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#0f3d2e] text-xs font-bold text-white">
+            {tuition.tutor.image ? (
+              <img
+                src={tuition.tutor.image}
+                alt={tuition.tutor.name}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              tuition.tutor.initials
+            )}
           </span>
 
           <div className="min-w-0">

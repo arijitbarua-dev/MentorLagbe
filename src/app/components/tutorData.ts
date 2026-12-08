@@ -32,6 +32,7 @@ export type TutorApplicant = {
   tuitionTitle?: string;
   name: string;
   email: string;
+  image?: string;
   phone: string;
   college: string;
   appliedAt: string;

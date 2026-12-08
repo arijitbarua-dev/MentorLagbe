@@ -216,8 +216,16 @@ export function TuitionDetailClient({ tuition }: TuitionDetailClientProps) {
             {/* Tutor Profile & Stats Card */}
             <section className="rounded-2xl border border-[#e5e9f2] bg-white p-5 shadow-[0_2px_12px_rgba(16,24,40,0.03)] sm:p-6">
               <div className="flex items-center gap-3.5">
-                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#0f3d2e] text-sm font-bold text-white">
-                  {tuition.tutor.initials}
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0f3d2e] text-sm font-bold text-white">
+                  {tuition.tutor.image ? (
+                    <img
+                      src={tuition.tutor.image}
+                      alt={tuition.tutor.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    tuition.tutor.initials
+                  )}
                 </span>
 
                 <div className="min-w-0">

@@ -9,6 +9,7 @@ export type StudentApplication = {
     name: string;
     email: string;
     initials: string;
+    image?: string;
   };
   level: string;
   subject: string;
@@ -39,6 +40,7 @@ export function mapDbToStudentApplication(
       name: doc.tutorName || "Verified Tutor",
       email: doc.tutorEmail || "",
       initials,
+      image: doc.tutorImage || "",
     },
     level: doc.classLevel || "—",
     subject: doc.subject || "—",

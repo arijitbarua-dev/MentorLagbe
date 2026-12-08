@@ -213,11 +213,19 @@ export default function TutorApplicantsPage() {
                 <div className="flex flex-wrap items-start gap-3">
                   <span
                     className={cn(
-                      "flex size-10 shrink-0 items-center justify-center rounded-lg text-sm font-bold",
+                      "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-lg text-sm font-bold",
                       avatarStyles[index % avatarStyles.length]
                     )}
                   >
-                    {initialsOf(applicant.name)}
+                    {applicant.image ? (
+                      <img
+                        src={applicant.image}
+                        alt={applicant.name}
+                        className="size-full object-cover"
+                      />
+                    ) : (
+                      initialsOf(applicant.name)
+                    )}
                   </span>
 
                   <div className="min-w-0 flex-1">

@@ -225,11 +225,19 @@ export default function AdminUsersPage() {
                         <div className="flex items-start gap-3">
                           <span
                             className={cn(
-                              "flex size-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold",
+                              "flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-lg text-xs font-bold",
                               avatarStyles[index % avatarStyles.length]
                             )}
                           >
-                            {user.initials}
+                            {user.image ? (
+                              <img
+                                src={user.image}
+                                alt={user.name}
+                                className="size-full object-cover"
+                              />
+                            ) : (
+                              user.initials
+                            )}
                           </span>
 
                           <div className="min-w-0">

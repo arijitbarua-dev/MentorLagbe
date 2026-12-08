@@ -150,11 +150,19 @@ export function ApplicationsTable({
                       <div className="flex items-start gap-3">
                         <span
                           className={cn(
-                            "flex size-9 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                            "flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-bold",
                             avatarStyles[index % avatarStyles.length]
                           )}
                         >
-                          {application.mentor.initials}
+                          {application.mentor.image ? (
+                            <img
+                              src={application.mentor.image}
+                              alt={application.mentor.name}
+                              className="size-full object-cover"
+                            />
+                          ) : (
+                            application.mentor.initials
+                          )}
                         </span>
 
                         <div className="min-w-0">

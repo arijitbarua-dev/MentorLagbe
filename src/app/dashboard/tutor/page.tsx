@@ -33,6 +33,7 @@ export default function TutorDashboard() {
     | {
         name?: string;
         email?: string;
+        image?: string;
         academicLevel?: string;
         school?: string;
       }
@@ -65,8 +66,16 @@ export default function TutorDashboard() {
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
           {/* Identity */}
           <div className="flex min-w-0 items-start gap-4">
-            <span className="flex size-16 shrink-0 items-center justify-center rounded-xl bg-white text-xl font-bold text-[#0b3d2c]">
-              {initials}
+            <span className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white text-xl font-bold text-[#0b3d2c]">
+              {user?.image ? (
+                <img
+                  src={user.image}
+                  alt={displayName}
+                  className="size-full object-cover"
+                />
+              ) : (
+                initials
+              )}
             </span>
 
             <div className="min-w-0">
@@ -118,13 +127,13 @@ export default function TutorDashboard() {
               Find Tuitions
             </Link>
 
-            <button
-              type="button"
+            <Link
+              href="/profile"
               className="inline-flex h-10 items-center gap-2 rounded-lg border border-white/40 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10"
             >
               <Pencil className="size-4" />
               Edit Profile
-            </button>
+            </Link>
           </div>
         </div>
       </section>

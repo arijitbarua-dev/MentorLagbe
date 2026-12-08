@@ -70,6 +70,7 @@ function mapDbToAdminUser(u: DbUser): AdminUser {
     id: u.id,
     name: u.name,
     email: u.email,
+    image: u.image || "",
     role: u.role,
     status: "active",
     plan: u.plan,

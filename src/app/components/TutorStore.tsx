@@ -88,6 +88,7 @@ function mapDbToTutorApplicant(doc: DbApplication): TutorApplicant {
     tuitionTitle: doc.tuitionTitle,
     name: doc.studentName,
     email: doc.studentEmail,
+    image: doc.studentImage || "",
     phone: doc.studentPhone || "—",
     college: doc.studentCollege || doc.classLevel || "Student",
     appliedAt: `Applied ${appliedAt}`,

@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { ChevronDown, Search } from "lucide-react";
 
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -31,7 +33,7 @@ export function DashboardTopBar({
 }: DashboardTopBarProps) {
   const { data: session } = authClient.useSession();
   const sessionUser = session?.user as
-    | { name?: string; role?: string; accountType?: string }
+    | { name?: string; image?: string; role?: string; accountType?: string }
     | undefined;
 
   const displayName = userName ?? sessionUser?.name ?? "Account";
@@ -62,12 +64,22 @@ export function DashboardTopBar({
         <div className="mx-1 hidden h-8 w-px bg-slate-200 sm:block" />
 
         {/* User chip */}
-        <button
-          type="button"
+        <Link
+          href="/profile"
           className="flex items-center gap-2.5 rounded-lg py-1.5 pr-2 pl-1.5 transition-colors hover:bg-slate-100"
+          title="Edit profile"
         >
-          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#0b3d2c] text-xs font-bold text-white">
-            {displayInitials}
+          <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#0b3d2c] text-xs font-bold text-white">
+            {sessionUser?.image ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={sessionUser.image}
+                alt={displayName}
+                className="size-full object-cover"
+              />
+            ) : (
+              displayInitials
+            )}
           </span>
 
           <span className="hidden text-left sm:block">
@@ -80,7 +92,7 @@ export function DashboardTopBar({
           </span>
 
           <ChevronDown className="hidden size-4 text-slate-400 sm:block" />
-        </button>
+        </Link>
       </div>
     </header>
   );
